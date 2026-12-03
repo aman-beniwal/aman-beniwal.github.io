@@ -1,10 +1,10 @@
 ---
 title: 'Job Application System | A Controlled Resume Engine'
 emoji: '📄'
-summary: 'A controlled decision-and-document system that turns a job description into a tailored, truthful one-page resume — with human approval kept at the moments that carry real risk.'
+summary: 'A system that turns a job description into a tailored, truthful one-page resume and an honest fit score, built only from facts I have approved.'
 bullets:
   - 'Builds every resume fresh from a verified master profile, so old resumes never contaminate a new one and nothing gets fabricated.'
-  - 'Scores fit with an honest-no gate, presents three summary drafts for my approval, then produces a lint-checked, ATS-safe one-page PDF.'
+  - 'Scores fit honestly and skips weak matches, then builds a checked one-page PDF with one AI call plus a script. The redesign cut the cost per resume from millions of tokens to about 25,000.'
 tags: ['AI', 'Automation', 'Systems']
 status: 'ongoing'
 order: 5
@@ -21,7 +21,7 @@ flowchart TB
   B --> C[Fit score and honest-no gate]
   C --> D[Select correct role lens]
   D --> E[Map verified evidence<br/>to role requirements]
-  E --> F[Three summary drafts<br/>for human approval]
+  E --> F[One AI call writes<br/>a small plan]
   F --> G[Fresh one-page build<br/>from master profile]
   G --> H[Lint + source checks<br/>+ PDF page review]
   H --> I[Optional research, outreach,<br/>strategy, proof-of-work ideas]
@@ -31,7 +31,7 @@ flowchart TB
 ## ⚡ The gist
 
 - What it is: an operating system for job applications. It treats an application as a controlled selection problem, not a writing task.
-- What I built: a pipeline that triages the opportunity, reframes verified experience for the specific role, drafts the highest-risk section for my approval, and builds a tailored one-page resume.
+- What I built: a pipeline that triages the opportunity, reframes verified experience for the specific role, and builds a tailored one-page resume that I review before anything is sent.
 - The hard part: making it personal enough that a recruiter sees the fit, while controlled enough that it never becomes a keyword-stuffed, near-cloned, AI-written resume.
 
 ## 🔍 The detail
@@ -45,8 +45,8 @@ flowchart TB
 
 - **Verified master profile** — the facts, dates, metrics, and work examples. It keeps the evidence base stable, so old resumes are never allowed to contaminate a new application.
 - **Role lenses** — what should lead for a specific role family, so the same truthful background can be reframed without becoming inconsistent.
-- **Summary contract and approval gate** — the highest-risk narrative section. The system presents three full summary drafts, then waits for my decision before building any files.
-- **Rule inventory and file ownership** — 50+ interdependent design rules, each with a named source of truth, so different instructions cannot quietly contradict each other.
+- **Build first, review after.** An earlier version made me approve three summary drafts before building anything. It was slow, so I removed it: the system now builds, and I review only the lines that changed before anything is sent.
+- **Fewer rules, not more.** The first version grew to 47 hard rules and an agent loop that used 3 to 9 million tokens per resume. I cut it to one AI call plus a script: about 25,000 tokens and under a minute per resume.
 - **Deterministic builder and QA** — one-page DOCX/PDF output with source tracing, a content lint, and a visual page check, so every result is readable, ATS-safe, traceable, and genuinely one page.
 - **Tracker and dependency engine** — what to research, produce, and learn from each application, so the system does not do expensive work by default but still keeps a record that improves over time.
 
@@ -55,11 +55,11 @@ flowchart TB
 - Never fabricate; build fresh from the master profile.
 - Stop weak-fit applications at the honest-no threshold unless I override.
 - Mirror job-description language only when it means the same real work.
-- Never build the final files before summary approval.
+- Review every changed line before anything is sent.
 - Do not distort formatting to force a one-page result.
 - Draft outreach, but never send it.
 
 ### What it adds up to
 
 - The workflow turns an application from a one-off writing task into a repeatable operating process: triage the opportunity, surface the genuine objection, decide the research depth, build the tailored one-page resume, and preserve the result and outcome in one place.
-- The complexity is not ornamental. It solves a real coordination problem between evidence, judgement, writing, document production, and learning — automating the repeatable structure while holding human control at the consequential moments.
+- The lesson I took from it: the complex version looked rigorous, but it cost more and helped less. The simple version is cheaper, faster, and easier to trust.

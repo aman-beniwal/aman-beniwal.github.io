@@ -5,7 +5,7 @@ summary: 'I consume a lot of YouTube, so I wanted to analyse my usage patterns. 
 # 20 Aug 2026 (queue r3): tile bullets, replacing the one-line summary on the card.
 bullets:
   - 'Cleaned all the data and bucketed it into categories. Excluded categories like YT Shorts, background music and live streams.'
-  - 'Runs locally on my laptop via a local model, so no sensitive information leaves the system.'
+  - 'Runs on my laptop with a local model. My watch history stays on the machine; only video IDs go out, to look up video lengths.'
 tags: ['AI', 'Data Analysis', 'Automation']
 status: 'case-study'
 order: 2
@@ -37,7 +37,7 @@ flowchart TB
 - What it is: a personal analytics dashboard built from a year of my own Google Takeout export.
 - Why I built it: I use YouTube heavily and wanted an honest picture of how I had actually been spending that time.
 - What I built: a pipeline that cleans the export, estimates watch time, sorts thousands of videos by intent, and renders an interactive report.
-- The stack: Python and pandas, local embeddings, a local model through Ollama, and one self-contained HTML dashboard. Nothing leaves my machine.
+- The stack: Python and pandas, local embeddings, a local model through Ollama, and one self-contained HTML dashboard. My history stays on my laptop; only video IDs go out, to look up lengths.
 
 ## 🔍 The detail
 
@@ -62,5 +62,5 @@ flowchart TB
 
 ### What it showed
 
-- It was a little humbling. I graze more than I settle, and it takes a lot of channels to cover most of what I watch. Startup and business is my biggest deliberate category, and there is a clear late-night band.
+- It was a little humbling. I graze more than I settle, and it takes a lot of channels to cover most of what I watch. Startup and business is my biggest deliberate category.
 - It is applied AI and data work with some judgment behind it: spend compute where it counts, keep sensitive data private, and be clear about what is an estimate and what is not.

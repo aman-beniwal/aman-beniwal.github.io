@@ -44,9 +44,9 @@ const slides = onRepeat.slides as { src: string; title: string; subtitle: string
       the heading, per Paper/References/Lab Files/clouds/reference.png —
       one large cloud near the heading, two smaller ones drifting lower to
       the right. Section already clips overflow so nothing spills. */}
-  <img class="beyond-cloud beyond-cloud-hero" src={`${baseSlash}paper/decor/cloud-large.png`} alt="" aria-hidden="true" />
-  <img class="beyond-cloud beyond-cloud-wide" src={`${baseSlash}paper/decor/cloud-wide.png`} alt="" aria-hidden="true" />
-  <img class="beyond-cloud beyond-cloud-small" src={`${baseSlash}paper/decor/cloud-small.png`} alt="" aria-hidden="true" />
+  <img class="beyond-cloud beyond-cloud-hero" src={`${baseSlash}paper/decor/cloud-large.png`} loading="lazy" decoding="async" alt="" aria-hidden="true" />
+  <img class="beyond-cloud beyond-cloud-wide" src={`${baseSlash}paper/decor/cloud-wide.png`} loading="lazy" decoding="async" alt="" aria-hidden="true" />
+  <img class="beyond-cloud beyond-cloud-small" src={`${baseSlash}paper/decor/cloud-small.png`} loading="lazy" decoding="async" alt="" aria-hidden="true" />
 
   <div class="beyond-inner">
     <h2
@@ -107,7 +107,7 @@ const slides = onRepeat.slides as { src: string; title: string; subtitle: string
       data-lab-props="fontSize,color,marginTop,marginBottom,font"
     >
       A small snapshot of what I have been listening to lately.<br />
-      These are the top songs live from my Spotify repeat playlist.
+      These are the top songs from my Spotify repeat playlist.
     </p>
   </div>
 

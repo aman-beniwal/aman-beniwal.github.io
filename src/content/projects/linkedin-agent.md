@@ -3,7 +3,7 @@ title: 'LinkedIn Agent | A Supervised Feed Assistant'
 emoji: '🔎'
 summary: 'A supervised, read-only assistant that reads my LinkedIn feed, ranks it against my interests and job search, and hands me a short digest of what is actually worth opening.'
 bullets:
-  - 'Works inside my own signed-in Chrome, read-only — it collects and ranks, but never likes, comments, connects, or visits profiles.'
+  - 'Works inside my own signed-in Chrome, read-only: it collects and ranks, but never likes, comments, connects, or visits profiles.'
   - 'Triages the feed against a rubric (hiring, genuine insight, people I follow, noise) into a short "worth opening" queue. Every final call stays mine.'
 tags: ['AI', 'Automation', 'Research']
 status: 'ongoing'

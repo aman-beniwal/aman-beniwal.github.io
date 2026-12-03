@@ -49,3 +49,8 @@ the two in agreement.
   programmatic scroll + screenshots — prefer reading the live DOM.
 - **Never commit `reference/`** or any raw source art — keep the repo lean.
 - Section content width is one knob: `--content-max` in `src/paper/tokens.css`.
+- Hero "Excel" card is live HTML: edit the rows in `src/paper/components/SheetCard.astro`.
+- Experience points live in the arrays at the top of `src/paper/sections/Education.astro`
+  (1-4 plain one-skill points per role; no metrics).
+- Share image (LinkedIn/WhatsApp preview) is `public/og/home.jpg`, 1200x630 JPG. Its source
+  page is `ai-projects-revamp/site-audit/og-card.html`; re-render with headless Chrome.

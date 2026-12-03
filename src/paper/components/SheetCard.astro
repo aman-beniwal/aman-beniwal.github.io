@@ -1,0 +1,167 @@
+---
+/**
+ * SheetCard: the hero's "about me" spreadsheet, built as real HTML instead of
+ * a screenshot (3 Dec 2026, audit Phase 0). Why: the old image (xlscr2.webp)
+ * rendered its text at ~6px on phones, could not be edited without a new
+ * screenshot, and shifted the layout as it lazy-loaded. Same joke, same taped
+ * look, now readable, editable and accessible.
+ *
+ * Edit the rows below. `selected` marks the cell Excel shows as active (green
+ * box); the formula bar mirrors it, so it draws the eye to the target role.
+ */
+interface Row { k: string; v: string; selected?: boolean }
+
+const rows: Row[] = [
+  { k: 'Role', v: 'Strategy × AI systems' },
+  { k: 'Based', v: 'Jaipur, open to relocate' },
+  { k: 'Looking for', v: "Chief of Staff, AI strategy, founder's office", selected: true },
+  { k: 'Best at', v: 'Messy problem, clear decision, done' },
+  { k: 'North star', v: 'Solve hard and useful problems, with good people' },
+  { k: 'Fuel', v: 'Books, music, podcasts, and a little hope.' },
+];
+const sel = rows.findIndex((r) => r.selected);
+const selRef = `B${sel + 1}`;
+const blanks = [rows.length + 1, rows.length + 2, rows.length + 3];
+
+const base = import.meta.env.BASE_URL;
+const baseSlash = base.endsWith('/') ? base : base + '/';
+const tape = `${baseSlash}paper/tape/24.webp`;
+---
+
+<figure class="sheet-card">
+  <div class="sheet-window">
+    <div class="sheet-titlebar" aria-hidden="true">
+      <span class="dots"><i></i><i></i><i></i></span>
+      <span class="sheet-file"><b class="xl">X</b>aman_final_FINAL_v3.xlsx</span>
+    </div>
+    <div class="sheet-tabs" aria-hidden="true">
+      <span class="on">Home</span><span>Insert</span><span>Draw</span><span>Page Layout</span><span>Formulas</span><span>Data</span><span>Review</span>
+    </div>
+    <div class="sheet-formula" aria-hidden="true">
+      <span class="ref">{selRef}</span><span class="fx">fx</span><span class="val">{rows[sel]?.v}</span>
+    </div>
+    <table class="sheet-grid">
+      <caption class="sr-only">A spreadsheet about Aman</caption>
+      <thead aria-hidden="true">
+        <tr><th class="corner"></th><th>A</th><th class="colb">B</th></tr>
+      </thead>
+      <tbody>
+        {rows.map((r, i) => (
+          <tr>
+            <td class="num" aria-hidden="true">{i + 1}</td>
+            <th scope="row">{r.k}</th>
+            <td class:list={['val', r.selected && 'is-sel']}>{r.v}</td>
+          </tr>
+        ))}
+        {blanks.map((n) => (
+          <tr class="blank" aria-hidden="true"><td class="num">{n}</td><th></th><td></td></tr>
+        ))}
+      </tbody>
+    </table>
+    <div class="sheet-status" aria-hidden="true">
+      <span class="sheet-tab">Sheet1</span><span class="sheet-ready">Ready · Accessibility: Good to go</span>
+    </div>
+  </div>
+  <img class="sheet-tape tape-l" src={tape} alt="" aria-hidden="true" />
+  <img class="sheet-tape tape-r" src={tape} alt="" aria-hidden="true" />
+</figure>
+
+<style>
+  .sheet-card {
+    position: relative;
+    margin: 22px 0 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Calibri, Arial, sans-serif;
+    color: #1f1f1f;
+  }
+  .sheet-window {
+    background: #fff;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 4px 6px 10px rgba(20, 12, 6, 0.38), 14px 22px 40px rgba(20, 12, 6, 0.3);
+  }
+  .sheet-titlebar {
+    position: relative;
+    background: #1e7145;
+    color: #fff;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+  }
+  .dots { position: absolute; left: 12px; display: flex; gap: 6px; }
+  .dots i { width: 11px; height: 11px; border-radius: 50%; background: #ff5f57; display: block; }
+  .dots i:nth-child(2) { background: #febc2e; }
+  .dots i:nth-child(3) { background: #28c840; }
+  .sheet-file { display: flex; align-items: center; gap: 6px; opacity: 0.95; }
+  .xl { font-size: 9px; background: #fff; color: #1e7145; border-radius: 2px; padding: 0 3px; line-height: 13px; }
+  .sheet-tabs {
+    display: flex;
+    gap: 14px;
+    padding: 7px 12px 6px;
+    font-size: 12px;
+    color: #444;
+    border-bottom: 1px solid #e3e3e3;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .sheet-tabs .on { color: #1e7145; font-weight: 600; box-shadow: inset 0 -2px 0 #1e7145; }
+  .sheet-formula {
+    display: flex;
+    align-items: center;
+    font-size: 12px;
+    border-bottom: 1px solid #d4d4d4;
+    background: #fafafa;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .sheet-formula .ref { width: 46px; padding: 4px 8px; border-right: 1px solid #d4d4d4; color: #333; }
+  .sheet-formula .fx { padding: 4px 8px; color: #888; font-style: italic; border-right: 1px solid #d4d4d4; }
+  .sheet-formula .val { padding: 4px 8px; overflow: hidden; text-overflow: ellipsis; }
+  .sheet-grid { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
+  .sheet-grid th, .sheet-grid td { border: 1px solid #e1e1e1; padding: 4px 8px; text-align: left; vertical-align: top; }
+  .sheet-grid thead th { background: #f3f3f3; color: #555; font-weight: 400; text-align: center; font-size: 12px; padding: 2px; }
+  .sheet-grid thead th.colb { box-shadow: inset 0 -2px 0 #1e7145; color: #1e7145; }
+  .sheet-grid .corner { width: 28px; }
+  .sheet-grid thead th:nth-child(2) { width: 30%; }
+  .sheet-grid .num { background: #f3f3f3; color: #666; text-align: center; font-size: 12px; padding: 4px 2px; }
+  .sheet-grid tbody th { font-weight: 700; }
+  .sheet-grid td.is-sel { outline: 2px solid #1e7145; outline-offset: -2px; background: #f1f8f4; }
+  .sheet-grid tr.blank td, .sheet-grid tr.blank th { height: 22px; }
+  .sheet-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 11.5px;
+    color: #555;
+    background: #f3f3f3;
+    border-top: 1px solid #d9d9d9;
+    padding: 4px 10px;
+    white-space: nowrap;
+  }
+  .sheet-tab { background: #fff; border: 1px solid #d4d4d4; border-top: 0; padding: 1px 10px; color: #1e7145; font-weight: 600; }
+  .sheet-ready { overflow: hidden; text-overflow: ellipsis; }
+  .sheet-tape {
+    position: absolute;
+    top: 0;
+    width: auto;
+    max-height: 120px;
+    max-width: 120px;
+    z-index: 3;
+    opacity: 0.92;
+    filter: drop-shadow(1px 2px 2px rgba(28, 20, 12, 0.22));
+    pointer-events: none;
+  }
+  .tape-l { left: 4%; transform: translateY(-50%) rotate(-18deg); }
+  .tape-r { right: 4%; transform: translateY(-50%) scaleX(-1) rotate(-18deg); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  @media (max-width: 480px) {
+    .sheet-tabs span:nth-child(n + 5) { display: none; }
+    .sheet-grid { font-size: 12.5px; }
+    .sheet-grid thead th:nth-child(2) { width: 32%; }
+    .sheet-grid tr.blank:nth-child(n + 9) { display: none; }
+    .sheet-tape { max-height: 84px; max-width: 84px; }
+  }
+</style>

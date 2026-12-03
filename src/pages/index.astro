@@ -26,6 +26,15 @@ import Beyond from '../paper/sections/Beyond.astro';
 import Contact from '../paper/sections/Contact.astro';
 
 const currentYear = new Date().getFullYear();
+
+// 3 Dec 2026 (audit Phase 0): share-card copy. The tab <title> stays
+// "Aman Beniwal" (Aman's own call, commit 6094d80); og:title carries the pitch.
+const site = Astro.site ?? new URL('https://aman-beniwal.github.io');
+const pageUrl = new URL('/', site).href;
+const ogImage = new URL('/og/home.jpg', site).href;
+const ogTitle = 'Aman Beniwal: strategy and AI systems';
+const desc =
+  'Strategy generalist and AI builder. Ex-Infosys corporate strategy, and I build AI systems I use every day. Looking for Chief of Staff and AI strategy roles.';
 ---
 
 <!doctype html>
@@ -34,8 +43,25 @@ const currentYear = new Date().getFullYear();
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <GoogleAnalytics />
-    <meta name="description" content="Aman Beniwal — strategy generalist and AI builder. Selected AI projects, background, and ways to get in touch." />
+    <meta name="description" content={desc} />
     <title>Aman Beniwal</title>
+    {/* 3 Dec 2026 (audit Phase 0): link-preview tags, so a LinkedIn or
+        WhatsApp share shows a card instead of a bare URL. Image is a
+        1200x630 JPG (LinkedIn does not take WebP). */}
+    <link rel="canonical" href={pageUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Aman Beniwal" />
+    <meta property="og:title" content={ogTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={pageUrl} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Aman Beniwal's portfolio: strategy and AI systems" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={ogTitle} />
+    <meta name="twitter:description" content={desc} />
+    <meta name="twitter:image" content={ogImage} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -112,7 +138,11 @@ const currentYear = new Date().getFullYear();
         const el = document.getElementById('mobile-notice');
         if (!el) return;
         const KEY = 'mobile-notice-dismissed';
-        const isPhone = window.matchMedia('(max-width: 767px)').matches;
+        // 3 Dec 2026 (audit Phase 0): switched off. Most LinkedIn clicks come
+        // from phones, and the phone layout is fixed now, so "optimised for
+        // desktop" only undersold the site. Flip SHOW_NOTICE to bring it back.
+        const SHOW_NOTICE = false;
+        const isPhone = SHOW_NOTICE && window.matchMedia('(max-width: 767px)').matches;
         let seen = false;
         try { seen = sessionStorage.getItem(KEY) === '1'; } catch {}
         const dismiss = () => {
@@ -396,7 +426,9 @@ const currentYear = new Date().getFullYear();
         display: flex;
         justify-content: center;
         align-items: center;
-        padding-block: 20px;
+        /* 3 Dec 2026 (audit Phase 0): 20px -> 9px; the links themselves are
+           44px tall now (tap targets), so the bar keeps its old height. */
+        padding-block: 9px;
         border-bottom: 1px solid var(--rule);
         background-color: var(--paper-tint);
         background-image: var(--paper-stock);
@@ -419,7 +451,7 @@ const currentYear = new Date().getFullYear();
       .site-nav {
         display: flex;
         justify-content: center;
-        align-items: baseline;
+        align-items: center;
         gap: 16px;
       }
 
@@ -440,6 +472,11 @@ const currentYear = new Date().getFullYear();
         text-decoration: none;
         color: var(--ink);
         white-space: nowrap;
+        /* 3 Dec 2026 (audit Phase 0): links were 22px tall; 44px hit box. */
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding-inline: 2px;
       }
 
       .site-nav a:hover {
@@ -540,12 +577,12 @@ const currentYear = new Date().getFullYear();
          though body already carries --page-inset. */
       @media (max-width: 767px) {
         .site-header {
-          padding-block: 14px;
+          padding-block: 2px;
           padding-inline: 12px;
         }
         .site-nav {
           flex-wrap: wrap;
-          row-gap: 8px;
+          row-gap: 0;
           column-gap: 10px;
         }
         .site-nav a {

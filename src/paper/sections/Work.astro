@@ -31,6 +31,8 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
   {/* 20 Aug 2026 (queue r3): neuralnet decor, top-right, behind the content. */}
   <img
     src={`${baseSlash}paper/decor/neuralnet.png`}
+    loading="lazy"
+    decoding="async"
     alt=""
     aria-hidden="true"
     class="work-decor-neuralnet"
@@ -82,6 +84,8 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
               ) : (
                 <img
                   src={`${baseSlash}paper/objects/${project.id}.webp`}
+                  loading="lazy"
+                  decoding="async"
                   alt=""
                   aria-hidden="true"
                 />

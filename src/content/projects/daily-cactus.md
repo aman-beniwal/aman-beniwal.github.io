@@ -1,11 +1,11 @@
 ---
 title: 'The Daily Cactus'
 emoji: '🌵'
-summary: 'A daily newspaper based on my interests and preferred sources. An AI agent handles the data sourcing, editing, and publishing via automated cron tasks.'
+summary: 'A daily newspaper based on my interests and preferred sources. It gathers the news, picks and writes the stories with AI, and publishes itself every morning.'
 # 20 Aug 2026 (queue r3): tile bullets, replacing the one-line summary on the card.
 bullets:
   - 'A daily newspaper based on my interests and from my preferred sources.'
-  - 'Special features: I can upvote/downvote articles from the newspaper and train the editor agent. The AI editor agent also gives additional insights based on my background.'
+  - 'An AI editor picks the stories from about 90 feeds, explains why each one matters, and publishes a new edition every morning. Over 100 editions so far.'
 tags: ['AI', 'Automation', 'Product']
 status: 'live'
 order: 1
@@ -13,13 +13,15 @@ date: 2025-01-15
 images: ['work/daily-cactus.webp']
 ---
 
-> A daily newspaper based on my interests and preferred sources. An AI agent handles the data sourcing, editing, and publishing via automated cron tasks.
+> A daily newspaper based on my interests and preferred sources. It gathers the news, picks and writes the stories with AI, and publishes itself every morning.
+>
+> **Read today's edition:** [aman-beniwal.github.io/daily-cactus](https://aman-beniwal.github.io/daily-cactus/)
 
 <p class="proj-flow-label">Workflow</p>
 
 ```mermaid
 flowchart TB
-  A[Curated sources across 12 editorial beats] --> B[GitHub Actions<br/>fetches and normalises feeds]
+  A[About 90 curated feeds<br/>across my sections] --> B[GitHub Actions<br/>fetches and normalises feeds]
   B --> C[Source-bound digest]
   C --> D[AI editorial pass<br/>selects and writes]
   D --> E[Deterministic assembler<br/>maps copy to real links]
@@ -30,8 +32,8 @@ flowchart TB
 
 - What it is: a personal newspaper, built around the things I genuinely want to keep up with, from the sources I trust and prefer.
 - What I built: the editorial system, including the sources and rules, and the pipeline that fetches, edits, and publishes the paper on its own.
-- The stack: scheduled Claude Code routines, GitHub Actions, a Python RSS pipeline, and a JSON + JavaScript renderer on GitHub Pages.
-- The hard part: the editorial selection — choosing the best, most relevant stories from 200+ articles; the agent cannot access the internet from its sandbox; and an earlier version was too expensive to run every day.
+- The stack: GitHub Actions on a daily schedule, a Python feed pipeline, two Claude calls (one to choose, one to write), and a JSON + JavaScript renderer on GitHub Pages.
+- The hard part: the editorial selection, choosing the best and most relevant stories from about 150 candidates a day; an early version could not reach the internet from its sandbox; and another was too expensive to run every day.
 
 ## 🔍 The detail
 
@@ -49,7 +51,7 @@ flowchart TB
 
 ### Under the hood
 
-- The flow: a fetch job turns feeds into a clean digest, the scheduled routine writes a draft, and a publish job assembles the edition and deploys it to GitHub Pages.
+- The flow: a fetch job turns feeds into a clean digest, the AI editor picks and writes, and a publish job assembles the edition and deploys it to GitHub Pages. Since September 2026 the whole thing runs on GitHub Actions, with no laptop involved.
 - Content lives as JSON. The renderer is written once and does not need to be regenerated, so changing the layout is cheap.
 - Past editions are saved with a date picker, so the paper has a proper archive.
 

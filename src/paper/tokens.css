@@ -55,7 +55,10 @@
      the deep ink brown; --ink-soft is the same hue at lower strength. The
      dark green hero/contact keep --paper-hero-ink (cream) instead. */
   --ink: #4a3527;
-  --ink-soft: rgba(74, 53, 39, 0.62);
+  /* 3 Dec 2026 (audit Phase 0): 0.62 -> 0.76. At 0.62 dates and column
+     heads measured ~3.6:1 on the cream ground (fails WCAG AA 4.5:1); 0.76
+     gives ~5:1 on cream and ~4.6:1 on the alt cream. */
+  --ink-soft: rgba(74, 53, 39, 0.76);
 
   /* One warm brown as the working accent (links, CTAs, small marks). */
   --accent: #513a31;
@@ -210,4 +213,13 @@
   /* The dark green hero keeps its paper texture even though the cream page
      ground is flat. Page --grain sits near zero; this is independent. */
   --grain-hero: 0.55;
+}
+
+/* 3 Dec 2026 (audit Phase 0): on phones the 150px desktop gutter left a
+   ~203px text column at 375px. Sections already add their own 12-24px
+   padding, so the content box takes the full width here. */
+@media (max-width: 767px) {
+  :root {
+    --content-max: 100%;
+  }
 }

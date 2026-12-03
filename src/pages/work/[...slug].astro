@@ -23,6 +23,21 @@ const { Content } = await render(project);
 const base = import.meta.env.BASE_URL;
 const home = base.endsWith('/') ? base : `${base}/`;
 
+// 3 Dec 2026 (audit Phase 0): share tags + a "next project" link at the end
+// of each AI project page, so a reader is never left at a dead end. Order
+// follows the homepage grid (same list as src/paper/sections/Work.astro).
+const AI_PROJECTS = ['daily-cactus', 'youtube-year', 'second-brain', 'linkedin-agent', 'job-application-system'];
+const aiOrdered = (await getCollection('projects'))
+  .filter((p) => AI_PROJECTS.includes(p.id))
+  .sort((a, b) => a.data.order - b.data.order);
+const idx = aiOrdered.findIndex((p) => p.id === project.id);
+const next = idx >= 0 ? aiOrdered[(idx + 1) % aiOrdered.length] : null;
+
+const site = Astro.site ?? new URL('https://aman-beniwal.github.io');
+const pageUrl = new URL(`/work/${project.id}/`, site).href;
+const ogImage = new URL('/og/home.jpg', site).href;
+const ogTitle = `${project.data.title} · Aman Beniwal`;
+
 const statusLabel: Record<string, string> = {
   live: 'Live',
   ongoing: 'Ongoing',
@@ -39,6 +54,19 @@ const statusLabel: Record<string, string> = {
     <GoogleAnalytics />
     <meta name="description" content={project.data.summary} />
     <title>{project.data.title} · Aman Beniwal</title>
+    <link rel="canonical" href={pageUrl} />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Aman Beniwal" />
+    <meta property="og:title" content={ogTitle} />
+    <meta property="og:description" content={project.data.summary} />
+    <meta property="og:url" content={pageUrl} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={ogTitle} />
+    <meta name="twitter:description" content={project.data.summary} />
+    <meta name="twitter:image" content={ogImage} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -78,6 +106,22 @@ const statusLabel: Record<string, string> = {
           )
         }
       </article>
+
+      <section class="proj-end" aria-label="What next">
+        {next && (
+          <a class="proj-next" href={`${home}work/${next.id}/`}>
+            <span class="proj-next-label">Next project</span>
+            <span class="proj-next-title">{next.data.title} &rarr;</span>
+          </a>
+        )}
+        <p class="proj-contact">
+          I am looking for Chief of Staff and AI strategy roles. If this kind of work is useful
+          to your team, do write to me at{' '}
+          <a href="mailto:beniwalaman2@gmail.com">beniwalaman2@gmail.com</a> or on{' '}
+          <a href="https://www.linkedin.com/in/aman-beniwal/" target="_blank" rel="noopener noreferrer">LinkedIn</a>.
+        </p>
+        <a class="proj-home" href={`${home}#projects`}>&larr; All projects</a>
+      </section>
     </main>
 
     <footer class="proj-footer">
@@ -169,6 +213,9 @@ const statusLabel: Record<string, string> = {
       }
 
       .proj-back {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
         color: var(--ink);
         text-decoration: none;
         font-family: var(--font-mono);
@@ -347,6 +394,62 @@ const statusLabel: Record<string, string> = {
         display: block;
         border-radius: 8px;
         border: 1px solid var(--rule);
+      }
+
+      /* 3 Dec 2026 (audit Phase 0): end-of-page next step. */
+      .proj-end {
+        max-width: 1080px;
+        margin: 0 auto 56px;
+        padding-top: 32px;
+        border-top: 1px solid var(--rule);
+      }
+      .proj-next {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 18px 20px;
+        min-height: 44px;
+        background: var(--paper-card);
+        border: 1px solid var(--paper-line);
+        border-radius: 4px;
+        color: var(--ink);
+        text-decoration: none;
+        margin-bottom: 28px;
+      }
+      .proj-next:hover {
+        border-color: var(--ink-soft);
+      }
+      .proj-next-label {
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+      }
+      .proj-next-title {
+        font-family: var(--font-display);
+        font-size: 24px;
+      }
+      .proj-contact {
+        font-family: var(--font-body);
+        font-size: 16px;
+        line-height: 1.6;
+        color: var(--ink);
+        max-width: 60ch;
+        margin: 0 0 12px;
+      }
+      .proj-contact a {
+        color: var(--ink);
+        text-underline-offset: 3px;
+        padding-block: 10px;
+      }
+      .proj-home {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        font-family: var(--font-mono);
+        font-size: 14px;
+        color: var(--ink);
       }
 
       .proj-footer {
