@@ -1,85 +1,96 @@
 ---
 /**
- * Skills — one hand-engraved tree (spreading beech, after J. C. Loudon, 1838),
- * with five coloured bunches, one for each kind of work. Tap a bunch, its label,
- * or a row in the side panel to see the skills, tools and proof inside it.
+ * Skills: one hand-engraved tree (spreading beech, after J. C. Loudon, 1838),
+ * with five coloured bunches, one for each kind of work. On a wide screen each
+ * bunch has a label beside the tree with three or four skills, joined to the
+ * bunch by a thin callout line. On a phone the labels sit in a key under the
+ * tree. Tapping a bunch, its label or its key row opens a panel below with
+ * every skill, the tools and the proof.
  *
  * Images live in public/paper/skills-tree/:
- *   full.webp      the whole coloured tree, flattened onto the page cream
+ *   full.webp      the whole coloured tree, on a see-through ground
  *   b-<bunch>.webp a soft, richer-colour layer for the picked bunch
  *   f-<bunch>.webp a pale flash that plays once when a bunch is picked
- * The coloured images were made by a script (pencil strokes over the
- * engraving); the hit map below says which bunch sits under each point,
- * on an 80 x 80 grid.
+ * The hit map below says which bunch sits under each point, on an 80 x 80 grid.
  *
- * 15 Dec 2026: replaces the old Skills & Tools chip lists and photo.
+ * 15 Dec 2026: replaces the old Skills & Tools chip lists. No visible heading:
+ * the section opens with the intro, straight after Experience.
  */
 const base = import.meta.env.BASE_URL;
 const baseSlash = base.endsWith('/') ? base : base + '/';
 const dir = `${baseSlash}paper/skills-tree/`;
 
 // Order matters: the hit map numbers bunches 0-4 in this order.
+// x, y: where the callout line starts on the tree (% of the tree).
+// y0: where the label would like to sit (% of the tree's height); the script
+// moves labels down when they would run into each other.
 const bunches = [
   {
-    k: 'strategy', name: 'Strategy and analysis', short: 'Strategy', c: '#b0533a',
+    k: 'strategy', name: 'Strategy and analysis', c: '#486bb0', side: 'r', x: 60, y: 20, y0: 0,
+    glance: ['Corporate strategy and pricing', 'Data analysis', 'Financial modelling', 'Executive decks'],
     depth: 'Years deep',
     sum: '3.5 years in Corporate Strategy at Infosys, on a $6B transformation programme across India, APAC, EMEA and North America.',
-    skills: [['Corporate strategy', 3, 'work/infosys-strategy/'], ['Pricing', 3], ['Data analysis', 3, 'work/youtube-year/'], ['Leadership dashboards', 3], ['Executive decks', 3], ['Business finance', 2]],
+    skills: [['Corporate strategy', 3, 'work/infosys-strategy/'], ['Pricing', 3], ['Data analysis and synthesis', 3, 'work/youtube-year/'], ['Metrics and KPI tracking', 3], ['Leadership dashboards', 3], ['Executive decks and strategic communication', 3], ['Financial modelling', 2]],
     tools: 'Excel, Power BI, PowerPoint, VBA',
     proof: [{ k: '3.5 yrs', d: 'corporate strategy, Infosys', p: 'Pricing, delivery operations and executive decks. I also automated routine reporting in Excel and Power BI.', href: 'work/infosys-strategy/', l: 'What I learned' }],
-    need: ['An anonymised leadership slide'],
   },
   {
-    k: 'ai', name: 'Building with AI', short: 'AI', c: '#2f8574',
+    k: 'ai', name: 'Building with AI', c: '#cd9c44', side: 'l', x: 22, y: 46, y0: 22,
+    glance: ['AI agents', 'Workflow automation', 'Personal knowledge systems'],
     depth: 'Real projects, growing fast',
     sum: '12+ working builds in 2026, from a research assistant to a self-writing morning paper.',
-    skills: [['AI agents', 2, 'work/linkedin-agent/'], ['Workflow automation', 2, 'work/job-application-system/'], ['Personal knowledge systems', 2, 'work/second-brain/'], ['Research tools', 2], ['Python', 1]],
-    tools: 'Claude Code, Python, Ollama, GitHub Pages',
+    skills: [['AI agents and multi-agent workflows', 2, 'work/linkedin-agent/'], ['Workflow automation', 2, 'work/job-application-system/'], ['Personal knowledge systems', 2, 'work/second-brain/'], ['Prompt and skill engineering', 2], ['Data pipelines', 2], ['Research tools', 2], ['Python', 1]],
+    tools: 'Claude Code, ChatGPT and Codex, Python, MCP, GitHub Actions, Ollama',
     proof: [
       { img: 'work/daily-cactus.webp', k: '100+', d: 'editions of the Daily Cactus', p: 'A morning paper that writes itself from about 90 feeds.', href: 'work/daily-cactus/', l: 'See the project' },
       { k: '5', d: 'AI projects on this site', p: 'From a LinkedIn agent to a job application system.', href: '#projects', l: 'See them all' },
     ],
   },
   {
-    k: 'creative', name: 'Creative and storytelling', short: 'Creative', c: '#9c7322',
+    k: 'creative', name: 'Creative and storytelling', c: '#bf6045', side: 'r', x: 64, y: 69, y0: 66,
+    glance: ['Photography and film', 'Web design', 'Music production'],
     depth: 'Real projects',
     sum: 'I led the Photography Committee at Nirma. I still shoot and edit, I make music, and I designed this site.',
     skills: [['Photography', 2], ['Cinematography', 2], ['Video editing', 2], ['Photoshop', 2], ['Web design', 2], ['Music production', 1], ['DJing', 1]],
     tools: 'Photoshop, Ableton Live, Serum',
     proof: [{ k: 'Lead', d: 'Photography Committee, Nirma' }],
-    need: ['Three photos I shot', 'A short track I made'],
   },
   {
-    k: 'curious', name: 'Curiosity and ideas', short: 'Curiosity', c: '#4a6aa8',
+    k: 'curious', name: 'Curiosity and ideas', c: '#9e5892', side: 'r', x: 80, y: 42, y0: 34,
+    glance: ['Reading, about 20 books a year', 'Systems thinking', 'Philosophy and neuroscience'],
     depth: 'A habit for years',
     sum: 'I read around 20 books a year, mostly non-fiction, and I like to go deep on a few questions at a time.',
     skills: [['Non-fiction reading', 3], ['Long-form podcasts', 3], ['Systems thinking', 2], ['Philosophy', 2], ['Neuroscience', 1], ['Climate', 1], ['Deep-dive research', 1], ['Writing up ideas', 1]],
-    tools: 'Kindle, Obsidian',
+    tools: 'Kindle, Obsidian, Notion',
     proof: [{ img: 'work/youtube-year.webp', k: 'A year', d: 'of what I watched, mapped', p: 'My YouTube Watch History Analyzer.', href: 'work/youtube-year/', l: 'See the project' }],
-    need: ['A deep dive I have written up'],
   },
   {
-    k: 'leading', name: 'Leading and organising', short: 'Leading', c: '#8e4a76',
+    k: 'leading', name: 'Leading and organising', c: '#488f69', side: 'l', x: 31, y: 80, y0: 62,
+    glance: ['Stakeholder management', 'Events and vendors', 'Budgets and treasury'],
     depth: 'Real projects',
     sum: 'A college fest with a budget of about ₹15 lakh, the Placement Cell at Nirma, and bids at Infosys that pulled sales, delivery and legal together.',
-    skills: [['Event management', 2], ['Vendor management', 2], ['Artist management', 2], ['Delegating work', 2], ['Budgets and treasury', 2], ['Coordinating bids', 2, 'work/infosys-strategy/']],
+    skills: [['Stakeholder management', 2], ['Cross-functional projects', 2, 'work/infosys-strategy/'], ['Change management', 2], ['Event management', 2], ['Vendor and artist management', 2], ['Budgets and treasury', 2], ['Delegating work', 2]],
     proof: [
       { k: '₹15 lakh', d: 'college fest, Nirma', p: 'Vendors, artists and events, with work shared out across the committee.' },
       { k: 'Treasurer', d: 'and Member Secretary, Placement Cell', p: 'Nirma University, during my MBA.' },
     ],
-    need: ['Photos from the fest'],
   },
 ];
+const tools = 'Excel, PowerPoint, Excel VBA macros, Power BI, Notion, Claude Code, ChatGPT and Codex, Python, GitHub Actions, VS Code, MCP, RAG with Ollama embeddings';
 
-// Where each bunch's label sits, and which bunch is under each point (80 x 80).
-const META = {"w":1100,"h":1105,"map":".............................................0...0000000000.................................................................000.000000000000...............................................................000000000000000000..............................................................0000000000000000000..................................................0000000000000000000000000000000..............................................000000000000000000000000000000000000............................................000000000000000000000000000000000000000000000000................................00000000000000000000000000000000000000000000000000..............................00000000000000000000000000000000000000000000000000...............................0000000000000000000000000000000000000000000000000...............................0000000000000000000000000000000000000000000000000.............................000000000000000000000000000000000000000000000000000........................00..0000000000000000000000000000000000000000000000000000.....................0000000000000000000000000000000000000000000000000000000000.....................0000000000000000000000000000000000000000000000000000000000.....................00000000000000000000000000000000000000000000000000000000000.......................000000000000000000000000000000000000000000000000000000000.........................000000000000000000000000000000000000000000000000000000...............222222..0...0000000000000000000000000000000000000000000000000000................2222222000..00000000000000000000000000000000000000000000000000000..............2222222220000000000000000000000000000000000000000000000000000001111..............2222222220000000000000000000000000000000000000000000000000011111111.............2222222222000000000000000000000000000000000000000000000111111111111...........22..2222222220000000000000000000000000000000000000011111111111111111............222222222222200000000000000000000000000000000000111111111111111111............22222222222222220000000000000000000000000000000001111111111111111111.......222..22222222222222222000000000000000000000000000000011111111111111111111........22222222222222222222220000000000000000000000000000011111111111111111111.........2222222222222222222222200000000000000000000000000001111111111111111111..........22222222222222222222222200000000000000000000000000111111111111111111111..........2222222222222222222222220000000000000000000000001111111111111111111111111..........22222222222222222222222000000000000000000000011111111111111111111111111...........2222222222222222222222000000000000000000001111111111111111111111111111..........2222222222222222222222200000000000000000001111111111111111111111111111..........222222222222222222222222000000000000000001111111111111111111111111111..........2222222222222222222222222200000000000000001111111111111111111111111111..........22222222222222222222222222200000000000000111111111111111111111111111111.........222222222222222222222222222000000000000001111111111111111111111111111111.......2222222222222222222222222222200000000000011111111111111111111111111111111......22222222222222222222222222222200000000000011111111111111111111111111111111.....222222222222222222222222222222200000000000111111111111111111111111111111111.....222222222222222222222222222222220000000000333331111111111111111111111111111.....222222222222222222222222222222220000000033333333333311111111111111111111111.......2222222222222222222222222222220000000333333333333333311111111111111111111.........222222222222222222222222222220000333333333333333333331111111111111111.1.....2222222222222222222222222222222220003333333333333333333333111111111111........22222222222222222222222222222222222003333333333333333333333331111111111........222222222222222222222222222222222222033333333333333333333333331111111111........22222222222222222222222222222222222233333333333333333333333333311111111111......222222222222222222222222222222222222333333333333333333333333333311111111111....2222222222222222222222222244444444423333333333333333333333333333311111111111...222222222222222222222222244444444444443333333333333333333333333333311111111.....2222222222222222222222244444444444444433333333333333333333333.33333311111.......22222222222222244222244444444444444444333333333333333333333333333333111111......2222222222444444444444444444444444444433333333333333...333333333333331.11........22222224444444444444444444444444444444333333333333....33333333333333............2222244444444444444444444444444444444433333333333.....33333333333................222444444444444444444444444444444444433333333333......3333333333....................444444444444444444444444444444444333333333333.......333333.......................444444444444444444444444444444444333333333333........333...........................4...44444444444444444444444444333333333333..........................................444.4444444444444444444444333333333333..............................................444444444444444444444443333333333................................................44444444444444444444443333333333.............................................444444444444444444444444433333333333...........................................4444444444444444444444444443333333333.........................................44444444444444.........4444443333333333.......................................444444444444444..........444444333333333.......................................444444444444444...........44444443333333........................................4444444444444..............44444.333333.........................................444444444444...............44444..33....................................................44.................44444...........................................................................44444...........................................................................44444...........................................................................44444...........................................................................44444..........................................................................44444444....................................................................44444444444443333.........................................................444444444444444444433333.......................................................4444444444444444444443333..............................","tags":{"strategy":[645.1,257.0],"ai":[904.9,496.6],"creative":[251.2,544.7],"curious":[699.1,745.3],"leading":[376.3,867.0]}};
-const pct = (v: number, of: number) => ((v / of) * 100).toFixed(2) + '%';
-const data = JSON.stringify({ base: baseSlash, dir, bunches, map: META.map });
+// The hit map (80 x 80) and the tree's size.
+const META = {"w":1100,"h":1105,"map":".............................................0...0000000000.................................................................000.000000000000...............................................................000000000000000000..............................................................0000000000000000000..................................................0000000000000000000000000000000..............................................000000000000000000000000000000000000............................................000000000000000000000000000000000000000000000000................................00000000000000000000000000000000000000000000000000..............................00000000000000000000000000000000000000000000000000...............................0000000000000000000000000000000000000000000000000...............................0000000000000000000000000000000000000000000000000.............................000000000000000000000000000000000000000000000000000........................00..0000000000000000000000000000000000000000000000000000.....................0000000000000000000000000000000000000000000000000000000000.....................0000000000000000000000000000000000000000000000000000000000.....................00000000000000000000000000000000000000000000000000000000000.......................000000000000000000000000000000000000000000000000000000000.........................000000000000000000000000000000000000000000000000000000...............111111..0...0000000000000000000000000000000000000000000000000000................1111111000..00000000000000000000000000000000000000000000000000000..............1111111110000000000000000000000000000000000000000000000000000003333..............1111111110000000000000000000000000000000000000000000000000033333333.............1111111111000000000000000000000000000000000000000000000333333333333...........11..1111111110000000000000000000000000000000000000033333333333333333............111111111111100000000000000000000000000000000000333333333333333333............11111111111111110000000000000000000000000000000003333333333333333333.......111..11111111111111111000000000000000000000000000000033333333333333333333........11111111111111111111110000000000000000000000000000033333333333333333333.........1111111111111111111111100000000000000000000000000003333333333333333333..........11111111111111111111111100000000000000000000000000333333333333333333333..........1111111111111111111111110000000000000000000000003333333333333333333333333..........11111111111111111111111000000000000000000000033333333333333333333333333...........1111111111111111111111000000000000000000003333333333333333333333333333..........1111111111111111111111100000000000000000003333333333333333333333333333..........111111111111111111111111000000000000000003333333333333333333333333333..........1111111111111111111111111100000000000000003333333333333333333333333333..........11111111111111111111111111100000000000000333333333333333333333333333333.........111111111111111111111111111000000000000003333333333333333333333333333333.......1111111111111111111111111111100000000000033333333333333333333333333333333......11111111111111111111111111111100000000000033333333333333333333333333333333.....111111111111111111111111111111100000000000333333333333333333333333333333333.....111111111111111111111111111111110000000000222223333333333333333333333333333.....111111111111111111111111111111110000000022222222222233333333333333333333333.......1111111111111111111111111111110000000222222222222222233333333333333333333.........111111111111111111111111111110000222222222222222222223333333333333333.3.....1111111111111111111111111111111110002222222222222222222222333333333333........11111111111111111111111111111111111002222222222222222222222223333333333........111111111111111111111111111111111111022222222222222222222222223333333333........11111111111111111111111111111111111122222222222222222222222222233333333333......111111111111111111111111111111111111222222222222222222222222222233333333333....1111111111111111111111111144444444412222222222222222222222222222233333333333...111111111111111111111111144444444444442222222222222222222222222222233333333.....1111111111111111111111144444444444444422222222222222222222222.22222233333.......11111111111111144111144444444444444444222222222222222222222222222222333333......1111111111444444444444444444444444444422222222222222...222222222222223.33........11111114444444444444444444444444444444222222222222....22222222222222............1111144444444444444444444444444444444422222222222.....22222222222................111444444444444444444444444444444444422222222222......2222222222....................444444444444444444444444444444444222222222222.......222222.......................444444444444444444444444444444444222222222222........222...........................4...44444444444444444444444444222222222222..........................................444.4444444444444444444444222222222222..............................................444444444444444444444442222222222................................................44444444444444444444442222222222.............................................444444444444444444444444422222222222...........................................4444444444444444444444444442222222222.........................................44444444444444.........4444442222222222.......................................444444444444444..........444444222222222.......................................444444444444444...........44444442222222........................................4444444444444..............44444.222222.........................................444444444444...............44444..22....................................................44.................44444...........................................................................44444...........................................................................44444...........................................................................44444...........................................................................44444..........................................................................44444444....................................................................44444444444442222.........................................................444444444444444444422222.......................................................4444444444444444444442222.............................."};
+const right = bunches.filter((b) => b.side === 'r');
+const left = bunches.filter((b) => b.side === 'l');
+// The phone key reads top to bottom: strategy, AI, curiosity, creative, leading.
+const keyOrder = ['strategy', 'ai', 'curious', 'creative', 'leading'].map((k) => bunches.find((b) => b.k === k)!);
+const data = JSON.stringify({ base: baseSlash, bunches, map: META.map });
 ---
 
 <section
   id="skills"
   class="paper-skills"
+  aria-labelledby="skills-h"
   style={`--st-tape:url(${baseSlash}paper/tape/62.webp)`}
   data-lab-id="skills"
   data-lab-kind="flow"
@@ -87,46 +98,27 @@ const data = JSON.stringify({ base: baseSlash, dir, bunches, map: META.map });
   data-lab-group="Skills"
   data-lab-props="paddingTop,paddingBottom,background,maxWidth"
 >
-  <img
-    class="skills-dot-decor"
-    src={`${baseSlash}paper/decor/dot-pattern.png`}
-    loading="lazy"
-    decoding="async"
-    alt=""
-    aria-hidden="true"
-  />
-
   <div class="skills-inner">
-    <div class="st-head">
-      <h2
-        class="skills-heading"
-        id="skills-h"
-        data-lab-id="skills.heading"
-        data-lab-kind="flow"
-        data-lab-label="Skills heading"
-        data-lab-group="Skills"
-        data-lab-props="fontSize,letterSpacing,color,align,marginBottom,font"
-      >
-        Skills &amp; Tools
-      </h2>
-      <div class="st-intro">
-        <p>
-          I am a generalist with varied interests and curiosities. Following them
-          has given me range across many things, and depth in a few. The tree
-          below can help you understand more about me and what I bring to the table.
-        </p>
-        <p class="st-hint">Tap a bunch for details.</p>
-      </div>
+    <h2 class="st-sr" id="skills-h">Skills</h2>
+    <div class="st-intro">
+      <p>
+        I am a generalist with varied interests and curiosities. Following them
+        has given me range across many things, and depth in a few. The tree
+        below can help you understand more about me and what I bring to the table.
+      </p>
+      <p class="st-hint">Tap a bunch for details.</p>
     </div>
 
-    <div class="st-grove">
-      <div
-        class="st-tree"
-        id="st-tree"
-        role="group"
-        aria-labelledby="skills-h"
-        style={`aspect-ratio:${META.w} / ${META.h};--ar:${(META.w / META.h).toFixed(3)}`}
-      >
+    <div class="st-grove" id="st-grove">
+      <div class="st-side l">
+        {left.map((b) => (
+          <div class="st-lab" data-b={b.k} style={`--c:${b.c};--y0:${b.y0}`}>
+            <button type="button" class="st-name" data-b={b.k} aria-pressed="false" aria-controls="st-panel">{b.name}</button>
+            <ul>{b.glance.map((g) => <li>{g}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+      <div class="st-tree" id="st-tree" style={`aspect-ratio:${META.w} / ${META.h}`}>
         <img
           class="st-full"
           src={`${dir}full.webp`}
@@ -134,25 +126,34 @@ const data = JSON.stringify({ base: baseSlash, dir, bunches, map: META.map });
           height={META.h}
           loading="lazy"
           decoding="async"
-          alt="A hand-engraved spreading tree with five coloured bunches of leaves: strategy and analysis at the top, building with AI on the right, creative and storytelling on the left, curiosity and ideas and leading and organising lower down."
+          alt="A hand-engraved spreading tree with five coloured bunches of leaves: strategy and analysis at the top, building with AI on the left, curiosity and ideas on the right, creative and storytelling at the bottom right, and leading and organising at the bottom left."
         />
         {bunches.map((b) => <img class="st-lay" data-b={b.k} data-src={`${dir}b-${b.k}.webp`} alt="" />)}
         {bunches.map((b) => <img class="st-fl" data-b={b.k} data-src={`${dir}f-${b.k}.webp`} alt="" />)}
-        {bunches.map((b) => (
-          <button
-            type="button"
-            class="st-tag"
-            data-b={b.k}
-            aria-pressed="false"
-            aria-controls="st-panel"
-            style={`--c:${b.c};--x:${pct(META.tags[b.k][0], META.w)};--y:${pct(META.tags[b.k][1], META.h)}`}
-          >
-            <i></i><span class="l">{b.name}</span><span class="s">{b.short}</span>
-          </button>
+      </div>
+      <div class="st-side r">
+        {right.map((b) => (
+          <div class="st-lab" data-b={b.k} style={`--c:${b.c};--y0:${b.y0}`}>
+            <button type="button" class="st-name" data-b={b.k} aria-pressed="false" aria-controls="st-panel">{b.name}</button>
+            <ul>{b.glance.map((g) => <li>{g}</li>)}</ul>
+          </div>
         ))}
       </div>
-      <aside class="st-panel" id="st-panel" aria-live="polite"></aside>
+      <svg class="st-lines" id="st-lines" aria-hidden="true"></svg>
     </div>
+
+    <ul class="st-key">
+      {keyOrder.map((b) => (
+        <li style={`--c:${b.c}`}>
+          <button type="button" class="st-name" data-b={b.k} aria-pressed="false" aria-controls="st-panel">{b.name}</button>
+          <ul>{b.glance.map((g) => <li>{g}</li>)}</ul>
+        </li>
+      ))}
+    </ul>
+
+    <div class="st-panel" id="st-panel" aria-live="polite" hidden></div>
+
+    <p class="st-tools-all"><b>Tools I use</b>{tools}</p>
   </div>
 
   <script type="application/json" id="st-data" set:html={data} />
@@ -160,26 +161,27 @@ const data = JSON.stringify({ base: baseSlash, dir, bunches, map: META.map });
 
 <script>
   type Bunch = {
-    k: string; name: string; short: string; c: string; depth: string; sum: string;
+    k: string; name: string; c: string; x: number; y: number; y0: number; side: string;
+    depth: string; sum: string;
     skills: [string, number, string?][]; tools?: string;
     proof?: { img?: string; k: string; d: string; p?: string; href?: string; l?: string }[];
-    need?: string[];
   };
 
   function init() {
+    const grove = document.getElementById('st-grove');
     const tree = document.getElementById('st-tree');
     const panel = document.getElementById('st-panel');
+    const svg = document.getElementById('st-lines');
     const dataEl = document.getElementById('st-data');
-    if (!tree || !panel || !dataEl || tree.dataset.ready) return;
+    if (!grove || !tree || !panel || !svg || !dataEl || tree.dataset.ready) return;
     tree.dataset.ready = '1';
+    const root = grove.closest('section')!;
     const D = JSON.parse(dataEl.textContent || '{}') as { base: string; bunches: Bunch[]; map: string };
     const ORDER = D.bunches.map((b) => b.k);
     const byK: Record<string, Bunch> = {};
     D.bunches.forEach((b) => (byK[b.k] = b));
     const LV = ['', 'Tried it', 'Real projects', 'Years deep'];
-    const stack = matchMedia('(max-width: 1000px)');
     let sel: string | null = null;
-    let hov: string | null = null;
 
     const esc = (s: unknown) =>
       String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
@@ -190,9 +192,7 @@ const data = JSON.stringify({ base: baseSlash, dir, bunches, map: META.map });
     function loadLayers() {
       if (loaded) return;
       loaded = true;
-      tree!.querySelectorAll<HTMLImageElement>('img[data-src]').forEach((im) => {
-        im.src = im.dataset.src!;
-      });
+      tree!.querySelectorAll<HTMLImageElement>('img[data-src]').forEach((im) => { im.src = im.dataset.src!; });
     }
     if ('IntersectionObserver' in window) {
       const io = new IntersectionObserver((es) => {
@@ -201,12 +201,56 @@ const data = JSON.stringify({ base: baseSlash, dir, bunches, map: META.map });
       io.observe(tree);
     } else loadLayers();
 
-    const tags: Record<string, HTMLElement> = {};
+    const labs = Array.from(grove.querySelectorAll<HTMLElement>('.st-lab'));
     const layers: Record<string, HTMLElement> = {};
-    tree.querySelectorAll<HTMLElement>('.st-tag').forEach((t) => (tags[t.dataset.b!] = t));
     tree.querySelectorAll<HTMLElement>('.st-lay').forEach((t) => (layers[t.dataset.b!] = t));
 
-    function hit(e: PointerEvent | MouseEvent) {
+    // Place the labels: each one as near its wished-for height as it can get,
+    // but never closer than 28px to the label above it.
+    function place() {
+      const th = tree!.getBoundingClientRect().height;
+      root.querySelectorAll<HTMLElement>('.st-side').forEach((side) => {
+        const list = labs.filter((l) => side.contains(l))
+          .sort((a, b) => +a.style.getPropertyValue('--y0') - +b.style.getPropertyValue('--y0'));
+        let floor = 0;
+        list.forEach((l) => {
+          const want = (+l.style.getPropertyValue('--y0') / 100) * th;
+          const top = Math.max(want, floor);
+          l.style.top = top + 'px';
+          floor = top + l.offsetHeight + 28;
+        });
+        side.style.minHeight = Math.max(0, floor - 28) + 'px';
+      });
+    }
+
+    // Callout lines: a diagonal from the bunch, then flat into the label's name.
+    function lines() {
+      if (getComputedStyle(svg!).display === 'none') { svg!.innerHTML = ''; return; }
+      const G = grove!.getBoundingClientRect(), T = tree!.getBoundingClientRect();
+      svg!.setAttribute('viewBox', `0 0 ${G.width} ${G.height}`);
+      let out = '';
+      labs.forEach((l) => {
+        const b = byK[l.dataset.b!];
+        const nm = l.querySelector('.st-name')!.getBoundingClientRect();
+        const ax = T.left - G.left + (T.width * b.x) / 100, ay = T.top - G.top + (T.height * b.y) / 100;
+        const r = b.side === 'r';
+        const ex = (r ? nm.left - 8 : nm.right + 8) - G.left;
+        const ey = nm.top + nm.height * 0.55 - G.top;
+        const run = Math.abs(ex - ax), rise = Math.abs(ey - ay);
+        const diag = Math.max(0, Math.min(rise, run - 22));
+        const kx = ax + (r ? diag : -diag);
+        out += `<path d="M${ax.toFixed(1)},${ay.toFixed(1)} L${kx.toFixed(1)},${ey.toFixed(1)} L${ex.toFixed(1)},${ey.toFixed(1)}"/>` +
+          `<circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="3.6"/>`;
+      });
+      svg!.innerHTML = out;
+    }
+    function layout() {
+      if (getComputedStyle(svg!).display === 'none') { svg!.innerHTML = ''; return; }
+      place();
+      lines();
+    }
+
+    function hit(e: MouseEvent) {
       const r = tree!.getBoundingClientRect();
       const x = Math.floor(((e.clientX - r.left) / r.width) * 80);
       const y = Math.floor(((e.clientY - r.top) / r.height) * 80);
@@ -214,24 +258,27 @@ const data = JSON.stringify({ base: baseSlash, dir, bunches, map: META.map });
       const ch = D.map.charAt(y * 80 + x);
       return ch >= '0' && ch <= '4' ? ORDER[+ch] : null;
     }
-
     tree.addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse') return;
       const b = hit(e);
-      if (b !== hov) { hov = b; tree.classList.toggle('over', !!b); paintHover(); }
+      tree.classList.toggle('over', !!b);
+      root.querySelectorAll<HTMLElement>('.st-lab').forEach((l) => l.classList.toggle('hov', l.dataset.b === b));
     });
-    tree.addEventListener('pointerleave', () => { hov = null; tree.classList.remove('over'); paintHover(); });
+    tree.addEventListener('pointerleave', () => {
+      tree.classList.remove('over');
+      root.querySelectorAll('.st-lab.hov').forEach((l) => l.classList.remove('hov'));
+    });
     tree.addEventListener('click', (e) => {
-      const t = (e.target as HTMLElement).closest<HTMLElement>('.st-tag');
-      const b = t ? t.dataset.b! : hit(e);
-      const touch = !!t || (e as PointerEvent).pointerType !== 'mouse';
-      if (b) pick(b === sel ? null : b, touch);
-      else if (sel) pick(null, false);
+      const b = hit(e);
+      if (b) pick(b === sel ? null : b);
     });
+    root.addEventListener('click', (e) => {
+      const t = (e.target as HTMLElement).closest<HTMLElement>('.st-name');
+      if (t) { pick(t.dataset.b === sel ? null : t.dataset.b!); return; }
+      if ((e.target as HTMLElement).closest('.st-close')) pick(null);
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sel) pick(null); });
 
-    function paintHover() {
-      ORDER.forEach((b) => tags[b].classList.toggle('hov', b === hov));
-    }
     function flash(b: string | null) {
       const f = b ? tree!.querySelector<HTMLElement>(`.st-fl[data-b="${b}"]`) : null;
       if (!f) return;
@@ -239,51 +286,36 @@ const data = JSON.stringify({ base: baseSlash, dir, bunches, map: META.map });
       void f.offsetWidth;
       f.classList.add('go');
     }
-    function pick(b: string | null, scroll: boolean) {
-      loadLayers();
-      sel = b;
-      paint();
-      flash(b);
-      if (b && scroll && stack.matches) panel!.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
     const pips = (n: number, c: string) => {
       let s = `<span class="st-pips" aria-label="${LV[n]}" style="--c:${c}">`;
       for (let i = 1; i <= 3; i++) s += `<b class="${i <= n ? 'f' : ''}"></b>`;
       return s + '</span>';
     };
-
-    function paint() {
-      ORDER.forEach((b) => {
-        layers[b].classList.toggle('on', b === sel);
-        tags[b].classList.toggle('on', b === sel);
-        tags[b].setAttribute('aria-pressed', b === sel ? 'true' : 'false');
+    function pick(b: string | null) {
+      loadLayers();
+      sel = b;
+      ORDER.forEach((k) => layers[k].classList.toggle('on', k === sel));
+      root.querySelectorAll<HTMLElement>('.st-name').forEach((n) => {
+        n.setAttribute('aria-pressed', n.dataset.b === sel ? 'true' : 'false');
       });
-      paintHover();
-      if (!sel) {
-        panel!.style.setProperty('--c', 'var(--ink)');
-        let h = '<p class="st-meta">Five kinds of work</p><h3 class="st-plain">Where my time has gone</h3>' +
-          '<p class="st-sum">Pick a bunch on the tree, or one of these, to see the skills, the tools and the proof.</p><ul class="st-ov">';
-        ORDER.forEach((b) => {
-          const d = byK[b];
-          h += `<li><button type="button" data-b="${b}"><i style="background:${d.c}"></i><b>${esc(d.name)}</b><small>${esc(d.depth)}</small></button></li>`;
-        });
-        panel!.innerHTML = h + '</ul>';
-        return;
-      }
-      const d = byK[sel];
+      root.querySelectorAll<HTMLElement>('.st-lab, .st-key > li').forEach((n) => {
+        const k = n.dataset.b || n.querySelector<HTMLElement>('.st-name')?.dataset.b;
+        n.classList.toggle('on', k === sel);
+      });
+      flash(b);
+      if (!b) { panel!.hidden = true; panel!.innerHTML = ''; return; }
+      const d = byK[b];
       panel!.style.setProperty('--c', d.c);
-      let s = `<p class="st-meta"><i></i>${ORDER.indexOf(sel) + 1} of 5</p><h3>${esc(d.name)}</h3>` +
-        `<p class="st-depth">${esc(d.depth)}</p><p class="st-sum">${esc(d.sum)}</p><ul class="st-sk">`;
+      let s = `<button type="button" class="st-close" aria-label="Close">Close</button>` +
+        `<h3>${esc(d.name)}</h3><p class="st-depth">${esc(d.depth)}</p><p class="st-sum">${esc(d.sum)}</p>` +
+        '<div class="st-cols"><div><ul class="st-sk">';
       d.skills.forEach((k) => {
-        const nm = k[2]
-          ? `<a class="nm" href="${esc(url(k[2]))}">${esc(k[0])}</a>`
-          : `<span class="nm">${esc(k[0])}</span>`;
+        const nm = k[2] ? `<a class="nm" href="${esc(url(k[2]))}">${esc(k[0])}</a>` : `<span class="nm">${esc(k[0])}</span>`;
         s += `<li>${nm}${pips(k[1], d.c)}</li>`;
       });
       s += `</ul><p class="st-legend"><span>${pips(1, d.c)}Tried it</span><span>${pips(2, d.c)}Real projects</span><span>${pips(3, d.c)}Years deep</span></p>`;
       if (d.tools) s += `<p class="st-tools"><b>Tools</b>${esc(d.tools)}</p>`;
-      s += '<div class="st-proofs">';
+      s += '</div><div class="st-proofs">';
       (d.proof || []).forEach((p) => {
         s += '<div class="st-card">' +
           (p.img ? `<img src="${esc(url(p.img))}" alt="" loading="lazy">` : '') +
@@ -292,21 +324,18 @@ const data = JSON.stringify({ base: baseSlash, dir, bunches, map: META.map });
           (p.href ? `<a href="${esc(url(p.href))}">${esc(p.l || 'See more')} &rarr;</a>` : '') +
           '</div>';
       });
-      (d.need || []).forEach((n) => {
-        s += `<div class="st-need"><small>To add</small><span>${esc(n)}</span></div>`;
-      });
-      s += '</div><button type="button" class="st-back">See all five</button>';
+      s += '</div></div>';
       panel!.innerHTML = s;
+      panel!.hidden = false;
+      const r = panel!.getBoundingClientRect();
+      if (r.top > innerHeight - 120 || r.top < 0) panel!.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
-    panel.addEventListener('click', (e) => {
-      const b = (e.target as HTMLElement).closest<HTMLElement>('.st-ov button');
-      if (b) { pick(b.dataset.b!, false); return; }
-      if ((e.target as HTMLElement).closest('.st-back')) pick(null, false);
-    });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sel) pick(null, false); });
-
-    paint();
+    if ('ResizeObserver' in window) new ResizeObserver(() => layout()).observe(grove);
+    addEventListener('resize', layout);
+    tree.querySelector('img')?.addEventListener('load', layout);
+    document.fonts?.ready.then(layout);
+    layout();
   }
 
   init();
@@ -316,20 +345,10 @@ const data = JSON.stringify({ base: baseSlash, dir, bunches, map: META.map });
 <style>
   .paper-skills {
     border-bottom: 1px solid var(--rule);
-    padding-block: 80px 96px;
+    /* no heading any more: the intro follows Experience directly */
+    padding-block: 64px 96px;
     position: relative;
-    /* clip, not hidden: hidden would stop the tree's side panel from staying in view while you scroll */
     overflow: clip;
-  }
-  .skills-dot-decor {
-    position: absolute;
-    z-index: 0;
-    top: -6%;
-    right: -4%;
-    width: 34%;
-    max-width: 420px;
-    opacity: 0.35;
-    pointer-events: none;
   }
   .skills-inner {
     max-width: var(--content-max);
@@ -338,73 +357,88 @@ const data = JSON.stringify({ base: baseSlash, dir, bunches, map: META.map });
     position: relative;
     z-index: 1;
   }
-  .skills-heading {
-    font-family: var(--font-display);
-    font-weight: 400;
-    font-size: clamp(44px, 6vw, 72px);
-    line-height: 1;
-    letter-spacing: -0.03em;
-    color: var(--ink);
-    text-shadow: var(--letterpress-onlight);
-    mix-blend-mode: multiply;
-    margin: 0;
-  }
   @media (max-width: 767px) {
-    .paper-skills { padding-block: 64px 72px; }
+    .paper-skills { padding-block: 48px 72px; }
     .skills-inner { padding-inline: 20px; }
-    .skills-dot-decor { top: 0; right: 0; width: 42%; max-width: 150px; opacity: 0.5; }
-  }
-  @media (max-width: 480px) {
-    .paper-skills { padding-block: 48px 56px; }
   }
 </style>
 
 <style is:global>
-  #skills .st-head {
-    display: grid;
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-    gap: 16px 56px;
-    align-items: end;
-    margin-bottom: 36px;
-  }
+  #skills .st-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
+  #skills .st-intro { max-width: 60ch; }
   #skills .st-intro p {
     margin: 0;
-    max-width: 58ch;
     font-family: var(--font-body);
-    font-size: 17px;
-    line-height: 1.6;
+    font-size: 18px;
+    line-height: 1.75;
     color: var(--ink);
   }
-  #skills .st-intro .st-hint {
-    margin-top: 10px;
-    font-family: var(--font-display);
-    font-style: italic;
-    font-size: 19px;
-    color: var(--paper-terracotta-tint, #8a4a30);
-  }
+  #skills .st-intro .st-hint { margin-top: 10px; font-size: 14.5px; line-height: 1.5; color: var(--ink-soft); }
 
+  /* Tree in the middle, labels on both sides, callout lines between. */
   #skills .st-grove {
-    display: grid;
-    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
-    gap: 36px 52px;
-    align-items: start;
-  }
-  #skills .st-tree {
     position: relative;
-    width: min(100%, calc(82vh * var(--ar, 1)));
-    max-width: 680px;
-    margin-inline: auto;
-    touch-action: manipulation;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: 0 28px;
+    align-items: start;
+    max-width: 1240px;
+    margin: 64px auto 0;
   }
-  #skills .st-tree img {
+  #skills .st-side { position: relative; }
+  #skills .st-lab { position: absolute; left: 0; right: 0; top: calc(var(--y0) * 1%); z-index: 2; }
+  #skills .st-side.l .st-lab { text-align: right; }
+
+  #skills .st-name {
+    display: inline-block;
+    background: none;
+    border: 0;
+    border-bottom: 2px solid var(--c);
+    padding: 0 0 4px;
+    margin: 0 0 12px;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 21px;
+    line-height: 1.2;
+    color: var(--ink);
+    cursor: pointer;
+    text-align: inherit;
+  }
+  #skills .st-name:hover,
+  #skills .st-lab.hov .st-name { border-bottom-width: 3px; }
+  #skills .st-name[aria-pressed='true'] { color: var(--c); filter: brightness(0.8); border-bottom-width: 3px; }
+  #skills .st-name:focus-visible { outline: 2px solid var(--paper-terracotta-tint, #8a4a30); outline-offset: 4px; }
+
+  #skills .st-lab ul,
+  #skills .st-key ul { list-style: none; margin: 0; padding: 0; }
+  #skills .st-lab li,
+  #skills .st-key li li {
+    position: relative;
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--ink);
+    margin: 0 0 8px;
+    padding-left: 15px;
+  }
+  #skills .st-lab li::before,
+  #skills .st-key li li::before {
+    content: '';
     position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    display: block;
-    user-select: none;
-    -webkit-user-drag: none;
-    pointer-events: none;
+    left: 0;
+    top: 0.62em;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--c);
+  }
+  #skills .st-side.l .st-lab li { padding-left: 0; padding-right: 15px; }
+  #skills .st-side.l .st-lab li::before { left: auto; right: 0; }
+
+  #skills .st-tree { position: relative; width: 100%; max-width: 640px; margin-inline: auto; touch-action: manipulation; }
+  #skills .st-tree img {
+    position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+    user-select: none; -webkit-user-drag: none; pointer-events: none;
   }
   #skills .st-tree .st-lay { opacity: 0; transition: opacity 0.6s ease; }
   #skills .st-tree .st-lay.on { opacity: 1; }
@@ -414,78 +448,43 @@ const data = JSON.stringify({ base: baseSlash, dir, bunches, map: META.map });
   #skills .st-tree img:not([src]) { visibility: hidden; }
   #skills .st-tree.over { cursor: pointer; }
 
-  #skills .st-tag {
-    position: absolute;
-    left: var(--x);
-    top: var(--y);
-    transform: translate(-50%, -50%);
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 13px 6px 10px;
-    border-radius: 999px;
-    background: rgba(251, 248, 239, 0.95);
-    border: 1px solid rgba(74, 53, 39, 0.24);
-    color: var(--ink);
-    font: italic 400 16px/1.1 var(--font-display);
-    white-space: nowrap;
-    cursor: pointer;
-    box-shadow: 0 1px 3px rgba(74, 53, 39, 0.12);
-    transition: background 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s;
-  }
-  #skills .st-tag i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex: none; }
-  #skills .st-tag .s { display: none; }
-  #skills .st-tag:hover,
-  #skills .st-tag.hov {
-    border-color: var(--c);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 22%, transparent), 0 2px 6px rgba(74, 53, 39, 0.16);
-  }
-  #skills .st-tag.on { background: var(--c); border-color: var(--c); color: #fff; }
-  #skills .st-tag.on i { background: #fff; }
-  #skills .st-tag:focus-visible,
-  #skills .st-panel button:focus-visible,
-  #skills .st-panel a:focus-visible {
-    outline: 2px solid var(--paper-terracotta-tint, #8a4a30);
-    outline-offset: 3px;
-  }
+  #skills .st-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 1; }
+  #skills .st-lines path { fill: none; stroke: var(--ink); stroke-width: 1; opacity: 0.9; }
+  #skills .st-lines circle { fill: var(--paper-card, #fffdf8); stroke: var(--ink); stroke-width: 1.4; }
 
+  /* Phone key, hidden on wide screens */
+  #skills .st-key { display: none; list-style: none; margin: 22px 0 0; padding: 0; }
+  #skills .st-key > li { padding: 18px 0 10px; border-top: 1px solid var(--paper-line); }
+  #skills .st-key > li:first-child { border-top: 0; }
+  #skills .st-key .st-name { font-size: 19px; margin-bottom: 10px; }
+
+  /* Detail panel, opened by a tap */
   #skills .st-panel {
     --c: var(--ink);
-    position: sticky;
-    top: 84px;
+    position: relative;
+    max-width: 1000px;
+    margin: 48px auto 0;
     background: #fbf8ef;
     border: 1px solid var(--paper-line);
-    border-radius: 8px;
-    padding: 26px 26px 24px;
-    scroll-margin-top: 80px;
+    border-top: 3px solid var(--c);
+    border-radius: 6px;
+    padding: 26px 28px 28px;
+    scroll-margin-top: 90px;
     font-family: var(--font-body);
     color: var(--ink);
   }
-  #skills .st-meta { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-soft); margin: 0 0 8px; }
-  #skills .st-meta i { width: 12px; height: 12px; border-radius: 50%; background: var(--c); flex: none; }
-  #skills .st-panel h3 {
-    font-family: var(--font-display);
-    font-weight: 400;
-    font-size: 34px;
-    line-height: 1.05;
-    margin: 0 0 6px;
-    color: var(--c);
+  #skills .st-panel[hidden] { display: none; }
+  #skills .st-close {
+    position: absolute; top: 16px; right: 16px;
+    background: none; border: 1px solid rgba(74, 53, 39, 0.3); border-radius: 999px;
+    padding: 6px 14px; min-height: 36px; cursor: pointer; font: inherit; font-size: 14px; color: var(--ink);
   }
-  #skills .st-panel h3.st-plain { color: var(--ink); }
-  #skills .st-depth { font-family: var(--font-display); font-style: italic; font-size: 18px; margin: 0 0 12px; }
-  #skills .st-sum { margin: 0 0 18px; max-width: 46ch; font-size: 16px; line-height: 1.55; }
-  #skills .st-ov { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgba(74, 53, 39, 0.24); }
-  #skills .st-ov li { border-bottom: 1px solid var(--paper-line); }
-  #skills .st-ov button {
-    display: flex; align-items: center; gap: 12px; width: 100%;
-    background: none; border: 0; padding: 12px 2px; cursor: pointer; text-align: left; min-height: 44px;
-    font: inherit; color: inherit;
-  }
-  #skills .st-ov button i { width: 14px; height: 14px; border-radius: 50%; flex: none; }
-  #skills .st-ov button b { font-family: var(--font-display); font-weight: 400; font-size: 20px; flex: 1; }
-  #skills .st-ov button small { font-size: 13px; color: var(--ink-soft); }
-  #skills .st-ov button:hover b { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(74, 53, 39, 0.3); }
-  #skills .st-sk { list-style: none; margin: 0 0 8px; padding: 0; border-top: 1px solid rgba(74, 53, 39, 0.24); }
+  #skills .st-close:focus-visible, #skills .st-panel a:focus-visible { outline: 2px solid var(--paper-terracotta-tint, #8a4a30); outline-offset: 3px; }
+  #skills .st-panel h3 { font-family: var(--font-display); font-weight: 400; font-size: 32px; line-height: 1.1; margin: 0 80px 6px 0; color: var(--ink); }
+  #skills .st-depth { font-family: var(--font-display); font-style: italic; font-size: 18px; margin: 0 0 10px; color: var(--ink-soft); }
+  #skills .st-sum { margin: 0 0 20px; max-width: 62ch; font-size: 16px; line-height: 1.6; }
+  #skills .st-cols { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 24px 36px; align-items: start; }
+  #skills .st-sk { list-style: none; margin: 0 0 10px; padding: 0; border-top: 1px solid rgba(74, 53, 39, 0.24); }
   #skills .st-sk li {
     display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px;
     padding: 8px 0; border-bottom: 1px solid var(--paper-line);
@@ -493,21 +492,21 @@ const data = JSON.stringify({ base: baseSlash, dir, bunches, map: META.map });
   #skills .st-sk .nm { font-size: 15.5px; color: inherit; }
   #skills .st-sk a.nm { text-decoration: underline; text-decoration-color: rgba(74, 53, 39, 0.3); text-underline-offset: 3px; }
   #skills .st-sk a.nm:hover { text-decoration-color: var(--c); }
-  #skills .st-sk a.nm::after { content: " \2192"; color: var(--c); }
+  #skills .st-sk a.nm::after { content: ' \2192'; color: var(--c); }
   #skills .st-pips { display: inline-flex; gap: 4px; }
   #skills .st-pips b { width: 9px; height: 9px; border-radius: 50%; border: 1.4px solid var(--c); background: transparent; }
   #skills .st-pips b.f { background: var(--c); }
-  #skills .st-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--ink-soft); margin: 0 0 16px; }
+  #skills .st-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--ink-soft); margin: 0 0 14px; }
   #skills .st-legend span { display: inline-flex; align-items: center; gap: 6px; }
-  #skills .st-tools { font-size: 14px; color: var(--ink-soft); margin: 0 0 18px; }
+  #skills .st-tools { font-size: 14px; color: var(--ink-soft); margin: 0; }
   #skills .st-tools b { font-weight: 600; color: var(--ink); margin-right: 6px; }
-  #skills .st-proofs { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 18px 14px; padding-top: 8px; }
+  #skills .st-proofs { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px 14px; padding-top: 8px; }
   #skills .st-card {
     position: relative; background: var(--paper-card); border: 1px solid var(--paper-line); border-radius: 4px;
     padding: 14px 14px 12px; box-shadow: 0 1px 2px rgba(74, 53, 39, 0.06);
   }
   #skills .st-card::before {
-    content: ""; position: absolute; top: -9px; left: 50%; width: 62px; height: 18px;
+    content: ''; position: absolute; top: -9px; left: 50%; width: 62px; height: 18px;
     transform: translateX(-50%) rotate(-2deg);
     background: var(--st-tape) center / 100% 100% no-repeat; opacity: 0.9;
   }
@@ -516,34 +515,35 @@ const data = JSON.stringify({ base: baseSlash, dir, bunches, map: META.map });
   #skills .st-card .d { font-size: 14px; }
   #skills .st-card p { margin: 6px 0 8px; font-size: 13.5px; color: var(--ink-soft); }
   #skills .st-card a { font-size: 13.5px; color: var(--paper-terracotta-tint, #8a4a30); text-underline-offset: 3px; }
-  #skills .st-need {
-    border: 1.2px dashed rgba(74, 53, 39, 0.3); border-radius: 4px; padding: 14px;
-    display: grid; place-content: center; text-align: center; min-height: 96px;
-  }
-  #skills .st-need small { font-size: 12px; color: var(--ink-soft); }
-  #skills .st-need span { font-family: var(--font-display); font-style: italic; font-size: 16px; }
-  #skills .st-back {
-    margin-top: 16px; background: none; border: 1px solid rgba(74, 53, 39, 0.3); border-radius: 999px;
-    padding: 8px 16px; cursor: pointer; font: inherit; font-size: 14px; color: var(--ink); min-height: 40px;
-  }
 
-  @media (max-width: 1000px) {
-    #skills .st-head { grid-template-columns: 1fr; }
-    #skills .st-grove { grid-template-columns: 1fr; gap: 26px; }
-    #skills .st-panel { position: static; }
+  #skills .st-tools-all {
+    max-width: 1000px; margin: 40px auto 0; padding-top: 16px; border-top: 1px solid var(--paper-line);
+    font-family: var(--font-body); font-size: 14.5px; line-height: 1.6; color: var(--ink-soft);
+  }
+  #skills .st-tools-all b { font-weight: 600; color: var(--ink); margin-right: 8px; }
+
+  /* Between a laptop and a tablet: a little tighter */
+  @media (max-width: 1180px) {
+    #skills .st-grove { grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) minmax(0, 1fr); gap: 0 20px; }
+    #skills .st-name { font-size: 19px; }
+    #skills .st-lab li { font-size: 14.5px; }
+  }
+  /* Too narrow for callouts: the tree on its own, then a key */
+  @media (max-width: 860px) {
+    #skills .st-grove { display: block; margin-top: 36px; }
+    #skills .st-side, #skills .st-lines { display: none; }
+    #skills .st-tree { max-width: 560px; }
+    #skills .st-key { display: block; }
+    #skills .st-cols { grid-template-columns: 1fr; }
   }
   @media (max-width: 640px) {
-    #skills .st-head { margin-bottom: 20px; }
-    #skills .st-intro p { font-size: 16px; }
-    #skills .st-tag { font-size: 14px; padding: 5px 10px 5px 8px; gap: 6px; }
-    #skills .st-tag i { width: 8px; height: 8px; }
-    #skills .st-tag .l { display: none; }
-    #skills .st-tag .s { display: inline; }
-    #skills .st-panel { padding: 20px 16px 18px; }
-    #skills .st-panel h3 { font-size: 29px; }
+    #skills .st-intro p { font-size: 16.5px; line-height: 1.7; }
+    #skills .st-panel { padding: 20px 16px 20px; margin-top: 32px; }
+    #skills .st-panel h3 { font-size: 27px; }
+    #skills .st-tools-all { margin-top: 28px; }
   }
   @media (prefers-reduced-motion: reduce) {
     #skills .st-tree .st-fl.go { animation: none; }
-    #skills .st-tree .st-lay, #skills .st-tag { transition: none; }
+    #skills .st-tree .st-lay { transition: none; }
   }
 </style>
