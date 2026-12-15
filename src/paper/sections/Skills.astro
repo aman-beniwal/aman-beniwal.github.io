@@ -26,7 +26,7 @@ const dir = `${baseSlash}paper/skills-tree/`;
 // moves labels down when they would run into each other.
 const bunches = [
   {
-    k: 'strategy', name: 'Strategy and analysis', c: '#486bb0', side: 'r', x: 60, y: 20, y0: -10,
+    k: 'strategy', name: 'Strategy and analysis', c: '#486bb0', side: 'r', x: 60, y: 20, y0: -12,
     glance: ['Corporate strategy and pricing', 'Data analysis and KPI tracking', 'Financial modelling', 'Leadership dashboards', 'Executive decks'],
     depth: 'Years deep',
     sum: '3.5 years in Corporate Strategy at Infosys, on a $6B transformation programme across India, APAC, EMEA and North America.',
@@ -35,7 +35,7 @@ const bunches = [
     proof: [{ k: '3.5 yrs', d: 'corporate strategy, Infosys', p: 'Pricing, delivery operations and executive decks. I also automated routine reporting in Excel and Power BI.', href: 'work/infosys-strategy/', l: 'What I learned' }],
   },
   {
-    k: 'ai', name: 'Building with AI', c: '#cd9c44', side: 'l', x: 22, y: 46, y0: 4,
+    k: 'ai', name: 'Building with AI', c: '#cd9c44', side: 'l', x: 22, y: 46, y0: 10,
     glance: ['AI agents', 'Workflow automation', 'Research tools and RAG', 'Personal knowledge systems', 'Data pipelines'],
     depth: 'Real projects, growing fast',
     sum: '12+ working builds in 2026, from a research assistant to a self-writing morning paper.',
@@ -47,7 +47,7 @@ const bunches = [
     ],
   },
   {
-    k: 'creative', name: 'Creative and storytelling', c: '#bf6045', side: 'r', x: 64, y: 69, y0: 66,
+    k: 'creative', name: 'Creative and storytelling', c: '#bf6045', side: 'r', x: 64, y: 69, y0: 72,
     glance: ['Photography and film', 'Video editing', 'Web design', 'Music production'],
     depth: 'Real projects',
     sum: 'I led the Photography Committee at Nirma. I still shoot and edit, I make music, and I designed this site.',
@@ -56,7 +56,7 @@ const bunches = [
     proof: [{ k: 'Lead', d: 'Photography Committee, Nirma' }],
   },
   {
-    k: 'curious', name: 'Curiosity and ideas', c: '#9e5892', side: 'r', x: 80, y: 42, y0: 30,
+    k: 'curious', name: 'Curiosity and ideas', c: '#9e5892', side: 'r', x: 80, y: 42, y0: 34,
     glance: ['Reading, about 20 books a year', 'Long-form podcasts', 'Systems thinking', 'Philosophy and neuroscience'],
     depth: 'A habit for years',
     sum: 'I read around 20 books a year, mostly non-fiction, and I like to go deep on a few questions at a time.',
@@ -65,7 +65,7 @@ const bunches = [
     proof: [{ img: 'work/youtube-year.webp', k: 'A year', d: 'of what I watched, mapped', p: 'My YouTube Watch History Analyzer.', href: 'work/youtube-year/', l: 'See the project' }],
   },
   {
-    k: 'leading', name: 'Leading and organising', c: '#488f69', side: 'l', x: 31, y: 80, y0: 50,
+    k: 'leading', name: 'Leading and organising', c: '#488f69', side: 'l', x: 31, y: 80, y0: 66,
     glance: ['Stakeholder management', 'Cross-functional projects', 'Events and vendors', 'Budgets and treasury'],
     depth: 'Real projects',
     sum: 'A college fest with a budget of about ₹15 lakh, the Placement Cell at Nirma, and bids at Infosys that pulled sales, delivery and legal together.',
@@ -161,7 +161,7 @@ const data = JSON.stringify({ base: baseSlash, bunches, map: META.map });
     <div class="st-panel" id="st-panel" aria-live="polite" hidden></div>
 
     <div class="st-toolbox">
-      <h3 class="st-toolbox-h">Tools I use</h3>
+      <h3 class="st-toolbox-h">Tools</h3>
       <div class="st-toolgrid">
         {toolGroups.map((g) => (
           <div class="st-tg" style={`--c:${g.c}`}>
@@ -384,7 +384,7 @@ const data = JSON.stringify({ base: baseSlash, bunches, map: META.map });
 
 <style is:global>
   #skills .st-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
-  #skills .st-intro { max-width: 60ch; }
+  #skills .st-intro { max-width: none; }
   #skills .st-intro p {
     margin: 0;
     font-family: var(--font-body);
@@ -393,13 +393,12 @@ const data = JSON.stringify({ base: baseSlash, bunches, map: META.map });
     color: var(--ink);
   }
   #skills .st-hl {
+    background: none;
     color: inherit;
-    padding: 0 0.12em;
-    margin: 0 -0.04em;
-    border-radius: 0.2em 0.35em 0.25em 0.4em;
-    background: linear-gradient(100deg, rgba(214, 178, 92, 0.12) 0%, rgba(214, 178, 92, 0.42) 4%, rgba(214, 178, 92, 0.34) 92%, rgba(214, 178, 92, 0.1) 100%) 0 62% / 100% 58% no-repeat;
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
+    text-decoration: underline;
+    text-decoration-color: var(--ink);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 5px;
   }
   #skills .st-intro .st-hint { margin-top: 10px; font-size: 14.5px; line-height: 1.5; color: var(--ink-soft); }
 
@@ -446,7 +445,7 @@ const data = JSON.stringify({ base: baseSlash, bunches, map: META.map });
     font-size: 15px;
     line-height: 1.5;
     color: var(--ink);
-    margin: 0 0 8px;
+    margin: 0 0 13px;
     padding-left: 15px;
   }
   #skills .st-lab li::before,
@@ -508,25 +507,25 @@ const data = JSON.stringify({ base: baseSlash, bunches, map: META.map });
     padding: 6px 14px; min-height: 36px; cursor: pointer; font: inherit; font-size: 14px; color: var(--ink);
   }
   #skills .st-close:focus-visible, #skills .st-panel a:focus-visible { outline: 2px solid var(--paper-terracotta-tint, #8a4a30); outline-offset: 3px; }
-  #skills .st-panel h3 { font-family: var(--font-display); font-weight: 400; font-size: 32px; line-height: 1.1; margin: 0 80px 6px 0; color: var(--ink); }
-  #skills .st-depth { font-family: var(--font-display); font-style: italic; font-size: 18px; margin: 0 0 10px; color: var(--ink-soft); }
-  #skills .st-sum { margin: 0 0 20px; max-width: 62ch; font-size: 16px; line-height: 1.6; }
+  #skills .st-panel h3 { font-family: var(--font-display); font-weight: 400; font-size: 26px; line-height: 1.15; margin: 0 80px 4px 0; color: var(--ink); }
+  #skills .st-depth { font-family: var(--font-display); font-style: italic; font-size: 16px; margin: 0 0 12px; color: var(--ink-soft); }
+  #skills .st-sum { margin: 0 0 20px; max-width: 70ch; font-size: 15.5px; line-height: 1.65; }
   #skills .st-cols { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 24px 36px; align-items: start; }
   #skills .st-sk { list-style: none; margin: 0 0 10px; padding: 0; border-top: 1px solid rgba(74, 53, 39, 0.24); }
   #skills .st-sk li {
     display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px;
     padding: 8px 0; border-bottom: 1px solid var(--paper-line);
   }
-  #skills .st-sk .nm { font-size: 15.5px; color: inherit; }
+  #skills .st-sk .nm { font-size: 15px; color: inherit; }
   #skills .st-sk a.nm { text-decoration: underline; text-decoration-color: rgba(74, 53, 39, 0.3); text-underline-offset: 3px; }
   #skills .st-sk a.nm:hover { text-decoration-color: var(--c); }
   #skills .st-sk a.nm::after { content: ' \2192'; color: var(--c); }
   #skills .st-pips { display: inline-flex; gap: 4px; }
   #skills .st-pips b { width: 9px; height: 9px; border-radius: 50%; border: 1.4px solid var(--c); background: transparent; }
   #skills .st-pips b.f { background: var(--c); }
-  #skills .st-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--ink-soft); margin: 0 0 14px; }
+  #skills .st-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13.5px; color: var(--ink-soft); margin: 0 0 14px; }
   #skills .st-legend span { display: inline-flex; align-items: center; gap: 6px; }
-  #skills .st-tools { font-size: 14px; color: var(--ink-soft); margin: 0; }
+  #skills .st-tools { font-size: 14.5px; color: var(--ink-soft); margin: 0; }
   #skills .st-tools b { font-weight: 600; color: var(--ink); margin-right: 6px; }
   #skills .st-proofs { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px 14px; padding-top: 8px; }
   #skills .st-card {
@@ -539,8 +538,8 @@ const data = JSON.stringify({ base: baseSlash, bunches, map: META.map });
     background: var(--st-tape) center / 100% 100% no-repeat; opacity: 0.9;
   }
   #skills .st-card img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 2px; margin-bottom: 10px; }
-  #skills .st-card .k { font-family: var(--font-display); font-size: 24px; line-height: 1.1; }
-  #skills .st-card .d { font-size: 14px; }
+  #skills .st-card .k { font-family: var(--font-display); font-size: 20px; line-height: 1.1; }
+  #skills .st-card .d { font-size: 13.5px; }
   #skills .st-card p { margin: 6px 0 8px; font-size: 13.5px; color: var(--ink-soft); }
   #skills .st-card a { font-size: 13.5px; color: var(--paper-terracotta-tint, #8a4a30); text-underline-offset: 3px; }
 
@@ -574,7 +573,7 @@ const data = JSON.stringify({ base: baseSlash, bunches, map: META.map });
   @media (max-width: 640px) {
     #skills .st-intro p { font-size: 16.5px; line-height: 1.7; }
     #skills .st-panel { padding: 20px 16px 20px; margin-top: 32px; }
-    #skills .st-panel h3 { font-size: 27px; }
+    #skills .st-panel h3 { font-size: 24px; }
     #skills .st-toolbox { margin-top: 40px; }
   }
   @media (prefers-reduced-motion: reduce) {
