@@ -23,6 +23,16 @@ const { Content } = await render(project);
 const base = import.meta.env.BASE_URL;
 const home = base.endsWith('/') ? base : `${base}/`;
 
+// 24 Nov 2026 (AI Projects revamp): pages with the new frontmatter
+// (problem / built / proof) get a "Quick read" box and the v2 body styling.
+// Older pages (no `problem`) render exactly as before.
+const d = project.data;
+const isV2 = Boolean(d.problem);
+const fmtDate = (dt: Date) =>
+  dt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const links = d.links ?? {};
+const badgeKey = (b: string) => b.toLowerCase().replace(/\s+/g, '-');
+
 const statusLabel: Record<string, string> = {
   live: 'Live',
   ongoing: 'Ongoing',
@@ -51,25 +61,95 @@ const statusLabel: Record<string, string> = {
     <main id="main">
       <article class="proj-article">
         <header class="proj-header">
-          <span class="proj-emoji" role="img" aria-label={`${project.data.title} icon`}>
-            {project.data.emoji}
-          </span>
-          <h1 class="proj-title">{project.data.title}</h1>
-
-          <div class="proj-meta">
-            <span class="proj-pill">{statusLabel[project.data.status]}</span>
-            <ul class="proj-tags">
-              {project.data.tags.map((tag) => <li class="proj-pill">{tag}</li>)}
-            </ul>
-          </div>
+          {
+            isV2 ? (
+              <>
+                <p class="proj-label">
+                  <span class="proj-label-emoji" aria-hidden="true">{d.emoji}</span>
+                  {d.label ?? d.title}
+                </p>
+                <h1 class="proj-title proj-title-v2">{d.title}</h1>
+                {d.badges && d.badges.length > 0 && (
+                  <ul class="proj-badges" aria-label="Status">
+                    {d.badges.map((b: string) => (
+                      <li class="proj-badge" data-badge={badgeKey(b)}>{b}</li>
+                    ))}
+                  </ul>
+                )}
+              </>
+            ) : (
+              <>
+                <span class="proj-emoji" role="img" aria-label={`${d.title} icon`}>
+                  {d.emoji}
+                </span>
+                <h1 class="proj-title">{d.title}</h1>
+                <div class="proj-meta">
+                  <span class="proj-pill">{statusLabel[d.status]}</span>
+                  <ul class="proj-tags">
+                    {d.tags.map((tag) => <li class="proj-pill">{tag}</li>)}
+                  </ul>
+                </div>
+              </>
+            )
+          }
         </header>
 
-        <div class="proj-body">
+        {
+          isV2 && (
+            <section class="proj-quick" aria-labelledby="quick-read-h">
+              <h2 class="proj-quick-kicker" id="quick-read-h">Quick read</h2>
+              <dl class="proj-quick-facts">
+                <div class="proj-quick-row">
+                  <dt>Problem</dt>
+                  <dd>{d.problem}</dd>
+                </div>
+                {d.built && (
+                  <div class="proj-quick-row">
+                    <dt>What I built</dt>
+                    <dd>{d.built}</dd>
+                  </div>
+                )}
+                {d.proof && d.proof.length > 0 && (
+                  <div class="proj-quick-row">
+                    <dt>Proof</dt>
+                    <dd>
+                      <ul class="proj-quick-proof">
+                        {d.proof.map((p: string) => <li>{p}</li>)}
+                      </ul>
+                    </dd>
+                  </div>
+                )}
+              </dl>
+
+              <ul class="proj-quick-meta">
+                {d.versions != null && (
+                  <li><b>{d.versions}</b><span>versions</span></li>
+                )}
+                {d.span && (
+                  <li><b>{d.span}</b><span>span</span></li>
+                )}
+                {d.updated && (
+                  <li><b>{fmtDate(d.updated)}</b><span>last updated</span></li>
+                )}
+              </ul>
+
+              {(links.live || links.template || links.code) && (
+                <div class="proj-quick-actions">
+                  {links.live && <a class="proj-btn proj-btn-solid" href={links.live} target="_blank" rel="noopener">Open live</a>}
+                  {links.template && <a class="proj-btn proj-btn-solid" href={links.template} target="_blank" rel="noopener">Get your own</a>}
+                  {links.code && <a class="proj-btn" href={links.code} target="_blank" rel="noopener">See the code</a>}
+                </div>
+              )}
+            </section>
+          )
+        }
+
+        <div class:list={['proj-body', { 'proj-body-v2': isV2 }]}>
           <Content />
         </div>
 
         {
-          project.data.images && project.data.images.length > 0 && (
+          !isV2 && project.data.images && project.data.images.length > 0 && (
             <div class="proj-shots">
               {project.data.images.map((src) => (
                 <img class="proj-shot" src={`${home}${src}`} alt={`${project.data.title} screenshot`} loading="lazy" />
@@ -347,6 +427,550 @@ const statusLabel: Record<string, string> = {
         display: block;
         border-radius: 8px;
         border: 1px solid var(--rule);
+      }
+
+      /* ==================================================================
+         24 Nov 2026 — AI Projects revamp (v2 pages: frontmatter has `problem`)
+         Header label + badges, the "Quick read" box, and the v2 body
+         (kicker H2s, takeaway lines, timeline, chart, stats, framed images).
+         Everything reuses tokens from src/paper/tokens.css.
+         ================================================================== */
+
+      .proj-label {
+        margin: 0 0 10px;
+        font-family: var(--font-mono);
+        font-size: 13px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+      }
+
+      .proj-label-emoji {
+        margin-right: 6px;
+        letter-spacing: 0;
+      }
+
+      .proj-title-v2 {
+        font-size: clamp(34px, 5.2vw, 56px);
+        font-weight: 400;
+        line-height: 1.06;
+        letter-spacing: -0.025em;
+        max-width: 20ch;
+        margin: 0 0 18px;
+      }
+
+      .proj-badges {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .proj-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 12px;
+        border: 1px solid var(--rule);
+        border-radius: 999px;
+        background: var(--paper-card);
+        font-family: var(--font-mono);
+        font-size: 12px;
+        letter-spacing: 0.04em;
+        color: var(--ink-soft);
+      }
+
+      .proj-badge[data-badge='live']::before {
+        content: '';
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--paper-terracotta-tint);
+      }
+
+      /* ---- Quick read box: a sheet of the terracotta paper ---- */
+      .proj-quick {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 270px;
+        grid-template-areas:
+          'kicker kicker'
+          'facts meta'
+          'facts actions';
+        column-gap: 40px;
+        margin: 0 0 36px;
+        padding: 26px 30px 30px;
+        border-radius: 4px;
+        color: var(--paper-hero-ink);
+        background-color: var(--paper-terracotta-tint);
+        background-image: var(--paper-terracotta-bg);
+        background-size: cover;
+        background-position: center;
+        box-shadow:
+          1px 2px 0 rgba(74, 53, 39, 0.18),
+          6px 10px 22px rgba(28, 20, 12, 0.22);
+      }
+
+      .proj-quick::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: 4px;
+        pointer-events: none;
+        opacity: var(--grain-hero);
+        background-image: var(--grain-texture);
+        background-size: var(--grain-size) var(--grain-size);
+        mix-blend-mode: soft-light;
+      }
+
+      .proj-quick > * {
+        position: relative;
+        z-index: 1;
+      }
+
+      .proj-quick-kicker {
+        grid-area: kicker;
+        margin: 0 0 16px;
+        font-family: var(--font-mono);
+        font-weight: 400;
+        font-size: 12px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: rgba(244, 239, 224, 0.74);
+      }
+
+      .proj-quick-facts {
+        grid-area: facts;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .proj-quick-row {
+        display: grid;
+        grid-template-columns: 110px minmax(0, 1fr);
+        gap: 14px;
+        padding-top: 14px;
+        border-top: 1px solid rgba(244, 239, 224, 0.28);
+      }
+
+      .proj-quick-row:first-child {
+        border-top: 0;
+        padding-top: 0;
+      }
+
+      .proj-quick-row dt {
+        padding-top: 4px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: rgba(244, 239, 224, 0.66);
+      }
+
+      .proj-quick-row dd {
+        margin: 0;
+        font-size: 17px;
+        line-height: 1.45;
+        color: var(--paper-hero-ink);
+      }
+
+      .proj-quick-proof {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        font-weight: 500;
+      }
+
+      .proj-quick-meta {
+        grid-area: meta;
+        list-style: none;
+        margin: 0 0 20px;
+        padding: 0 0 0 24px;
+        border-left: 1px solid rgba(244, 239, 224, 0.28);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .proj-quick-meta li {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+
+      .proj-quick-meta b {
+        font-family: var(--font-display);
+        font-weight: 400;
+        font-size: 24px;
+        line-height: 1.15;
+        color: var(--paper-hero-ink);
+        text-shadow: var(--letterpress-ondark);
+      }
+
+      .proj-quick-meta span {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: rgba(244, 239, 224, 0.66);
+      }
+
+      .proj-quick-actions {
+        grid-area: actions;
+        align-self: end;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding-left: 24px;
+      }
+
+      .proj-btn {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 18px;
+        border: 1px solid rgba(244, 239, 224, 0.7);
+        border-radius: 999px;
+        font-family: var(--font-mono);
+        font-size: 13px;
+        letter-spacing: 0.04em;
+        color: var(--paper-hero-ink);
+        text-decoration: none;
+      }
+
+      .proj-btn:hover {
+        background: rgba(244, 239, 224, 0.16);
+      }
+
+      .proj-btn-solid {
+        background: var(--paper-hero-ink);
+        border-color: var(--paper-hero-ink);
+        color: #4a2a1a;
+      }
+
+      .proj-btn-solid:hover {
+        background: #fffdf8;
+      }
+
+      /* ---- v2 body ---- */
+      .proj-body-v2 {
+        padding: 12px 40px 40px;
+      }
+
+      /* H2 = small kicker with a rule above it. */
+      .proj-body-v2 :global(h2) {
+        margin: 56px 0 14px;
+        padding-top: 16px;
+        border-top: 1px solid var(--rule);
+        font-family: var(--font-mono);
+        font-weight: 400;
+        font-size: 12.5px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--paper-terracotta-tint);
+      }
+
+      .proj-body-v2 :global(h2:first-child) {
+        margin-top: 28px;
+      }
+
+      /* The first paragraph under each H2 is the bold takeaway: show it big. */
+      .proj-body-v2 :global(h2 + p) {
+        max-width: 30em;
+        margin: 0 0 22px;
+        font-family: var(--font-display);
+        font-size: clamp(24px, 3.4vw, 32px);
+        line-height: 1.22;
+        letter-spacing: -0.012em;
+      }
+
+      .proj-body-v2 :global(h2 + p strong) {
+        font-weight: 400;
+      }
+
+      /* Prose keeps a readable line length; figures and diagrams go full width. */
+      .proj-body-v2 :global(p),
+      .proj-body-v2 :global(ul:not(.proj-stats)),
+      .proj-body-v2 :global(ol:not(.proj-timeline)) {
+        max-width: 68ch;
+      }
+
+      /* Images: full width, with a paper frame. */
+      .proj-body-v2 :global(img) {
+        display: block;
+        width: 100%;
+        height: auto;
+        box-sizing: border-box;
+        margin: 8px 0 24px;
+        padding: 10px;
+        background: var(--paper-tint);
+        border: 1px solid var(--rule);
+        border-radius: 4px;
+      }
+
+      .proj-body-v2 :global(p:has(> img)) {
+        max-width: none;
+        margin: 0;
+      }
+
+      /* ---- Version timeline ---- */
+      .proj-body-v2 :global(.proj-timeline) {
+        list-style: none;
+        margin: 8px 0 24px;
+        padding: 0 0 0 26px;
+        position: relative;
+        max-width: none;
+      }
+
+      .proj-body-v2 :global(.proj-timeline)::before {
+        content: '';
+        position: absolute;
+        left: 5px;
+        top: 8px;
+        bottom: 8px;
+        width: 1px;
+        background: var(--rule);
+      }
+
+      .proj-body-v2 :global(.proj-timeline > li) {
+        position: relative;
+        margin: 0 0 26px;
+        padding: 0;
+        display: block;
+      }
+
+      .proj-body-v2 :global(.proj-timeline > li:last-child) {
+        margin-bottom: 0;
+      }
+
+      .proj-body-v2 :global(.proj-timeline > li)::before {
+        content: '';
+        position: absolute;
+        left: -26px;
+        top: 6px;
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: var(--paper-terracotta-tint);
+        border: 2px solid var(--paper-card);
+        box-sizing: border-box;
+        box-shadow: 0 0 0 1px var(--rule);
+      }
+
+      .proj-body-v2 :global(.proj-tl-when) {
+        display: block;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+      }
+
+      .proj-body-v2 :global(.proj-tl-name) {
+        display: block;
+        margin: 2px 0 4px;
+        font-family: var(--font-display);
+        font-weight: 400;
+        font-size: 22px;
+        line-height: 1.2;
+      }
+
+      .proj-body-v2 :global(.proj-timeline p) {
+        margin: 0;
+        max-width: 62ch;
+        font-size: 16px;
+        line-height: 1.55;
+      }
+
+      .proj-body-v2 :global(.proj-timeline em) {
+        font-style: normal;
+        font-weight: 600;
+        color: var(--paper-terracotta-tint);
+      }
+
+      /* ---- Chart: horizontal bars, width from --v (0-100) ---- */
+      .proj-body-v2 :global(.proj-chart) {
+        margin: 12px 0 28px;
+        padding: 20px 22px 18px;
+        border: 1px solid var(--rule);
+        border-radius: 4px;
+        background: var(--paper-tint);
+      }
+
+      .proj-body-v2 :global(.proj-chart figcaption) {
+        margin: 0 0 18px;
+        font-family: var(--font-display);
+        font-size: 22px;
+        line-height: 1.25;
+        max-width: 34em;
+      }
+
+      .proj-body-v2 :global(.proj-bars) {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .proj-body-v2 :global(.proj-bar) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        column-gap: 12px;
+        row-gap: 4px;
+        align-items: baseline;
+      }
+
+      .proj-body-v2 :global(.proj-bar-label) {
+        font-size: 14.5px;
+        color: var(--ink);
+      }
+
+      .proj-body-v2 :global(.proj-bar-value) {
+        font-family: var(--font-mono);
+        font-size: 13px;
+        color: var(--ink-soft);
+        text-align: right;
+      }
+
+      /* Track + fill live in row 2 and span both columns. */
+      .proj-body-v2 :global(.proj-bar)::before,
+      .proj-body-v2 :global(.proj-bar)::after {
+        content: '';
+        grid-column: 1 / -1;
+        grid-row: 2;
+        height: 14px;
+        border-radius: 2px;
+      }
+
+      .proj-body-v2 :global(.proj-bar)::before {
+        background: var(--paper-alt-tint);
+        border: 1px solid var(--paper-line);
+      }
+
+      .proj-body-v2 :global(.proj-bar)::after {
+        width: calc(var(--v, 0) * 1%);
+        min-width: 4px;
+        background: var(--paper-terracotta-tint);
+      }
+
+      .proj-body-v2 :global(.proj-chart-note) {
+        margin: 16px 0 0;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--ink-soft);
+        max-width: none;
+      }
+
+      /* ---- Stats strip ---- */
+      .proj-body-v2 :global(.proj-stats) {
+        list-style: none;
+        margin: 8px 0 24px;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+        border: 1px solid var(--rule);
+        border-radius: 4px;
+        background: var(--paper-tint);
+      }
+
+      .proj-body-v2 :global(.proj-stats > li) {
+        display: flex;
+        flex-direction: column;
+        margin: 0;
+        padding: 16px 18px;
+        border-left: 1px solid var(--paper-line);
+      }
+
+      .proj-body-v2 :global(.proj-stats > li:first-child) {
+        border-left: 0;
+      }
+
+      .proj-body-v2 :global(.proj-stats b) {
+        font-family: var(--font-display);
+        font-weight: 400;
+        font-size: 38px;
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+        color: var(--ink);
+      }
+
+      .proj-body-v2 :global(.proj-stats span) {
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+      }
+
+      @media (max-width: 820px) {
+        .proj-quick {
+          grid-template-columns: minmax(0, 1fr);
+          grid-template-areas:
+            'kicker'
+            'facts'
+            'meta'
+            'actions';
+          padding: 22px 20px 24px;
+        }
+        .proj-quick-meta {
+          flex-direction: row;
+          flex-wrap: wrap;
+          gap: 12px 28px;
+          margin: 20px 0 20px;
+          padding: 16px 0 0;
+          border-left: 0;
+          border-top: 1px solid rgba(244, 239, 224, 0.28);
+        }
+        .proj-quick-actions {
+          padding-left: 0;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .proj-body-v2 {
+          padding: 4px 18px 28px;
+        }
+        .proj-body-v2 :global(h2) {
+          margin-top: 44px;
+        }
+        .proj-quick-row {
+          grid-template-columns: 1fr;
+          gap: 2px;
+        }
+        .proj-quick-row dt {
+          padding-top: 0;
+        }
+        .proj-quick-row dd {
+          font-size: 16px;
+        }
+        .proj-body-v2 :global(img) {
+          padding: 6px;
+        }
+        .proj-body-v2 :global(.proj-chart) {
+          padding: 16px 14px 14px;
+        }
+        .proj-body-v2 :global(.proj-chart figcaption) {
+          font-size: 19px;
+        }
+        .proj-body-v2 :global(.proj-stats) {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .proj-body-v2 :global(.proj-stats > li:nth-child(odd)) {
+          border-left: 0;
+        }
+        .proj-body-v2 :global(.proj-stats > li:nth-child(n + 3)) {
+          border-top: 1px solid var(--paper-line);
+        }
+        .proj-body-v2 :global(.proj-stats b) {
+          font-size: 32px;
+        }
+        .proj-btn {
+          flex: 1 1 auto;
+          justify-content: center;
+        }
       }
 
       .proj-footer {

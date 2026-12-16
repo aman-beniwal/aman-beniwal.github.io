@@ -21,6 +21,27 @@ const projects = defineCollection({
     // 1 Sep 2026: false = no tile art yet (renders a paper placeholder slot in
     // the AI Projects grid). Omit / true once a paper/objects/<id>.webp exists.
     hasTileArt: z.boolean().optional(),
+
+    // 24 Nov 2026 (AI Projects revamp): optional fields for the new tile +
+    // "Quick read" box. All optional so older project files (and /old) keep
+    // working untouched. Contract: ai-projects-revamp/briefs/SHARED-BRIEF.md.
+    label: z.string().optional(), // brand name, shown small above the plain title
+    // featured = big tile on the homepage; card = small card. No tier = not in the grid.
+    tier: z.enum(['featured', 'card']).optional(),
+    badges: z.array(z.enum(['Live', 'Open source', 'Private', 'In progress'])).optional(),
+    problem: z.string().optional(), // tile + quick-read line (max ~18 words)
+    built: z.string().optional(), // tile + quick-read line (max ~18 words)
+    proof: z.array(z.string()).optional(), // 1-2 short proof items
+    versions: z.number().optional(),
+    span: z.string().optional(), // e.g. 'Jun 2026 to now'
+    links: z
+      .object({
+        live: z.string().optional(),
+        code: z.string().optional(),
+        template: z.string().optional(),
+      })
+      .optional(),
+    updated: z.coerce.date().optional(),
   }),
 });
 

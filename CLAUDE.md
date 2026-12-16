@@ -49,3 +49,19 @@ the two in agreement.
   programmatic scroll + screenshots — prefer reading the live DOM.
 - **Never commit `reference/`** or any raw source art — keep the repo lean.
 - Section content width is one knob: `--content-max` in `src/paper/tokens.css`.
+
+## AI Projects revamp (in progress, Nov 2026)
+
+Working notes live in `ai-projects-revamp/` (gitignored, private). Before any
+work on the AI Projects section, read `ai-projects-revamp/README.md`, then
+`TRACKER.md` and `PLAN.md`; follow `RULES.md`. After every reply, update
+`TRACKER.md`, `CONVERSATION-LOG.md` and `DECISIONS.md` there. A
+UserPromptSubmit hook (`.claude/settings.json`, local only) auto-saves Aman's
+messages to `ai-projects-revamp/log/AMAN-MESSAGES.md`.
+
+## Generalist section (in progress, Dec 2026)
+
+A new scroll-driven, sketched section showing range + deep pockets (likely
+replaces `Skills.astro`). Working notes and prototypes live in
+`generalist-section/` (gitignored, local only). Read
+`generalist-section/README.md` first.

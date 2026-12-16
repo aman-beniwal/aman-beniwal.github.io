@@ -8,7 +8,7 @@ bullets:
   - 'Sensitive data runs offline on my laptop; execution is done by frontier models with improved context. Executes tasks from my to-do list, saving 1-2 hrs/day.'
 tags: ['AI', 'Automation']
 status: 'live'
-order: 3
+order: 9
 date: 2025-06-01
 images: ['work/second-brain-1.webp', 'work/second-brain-2.webp']
 ---

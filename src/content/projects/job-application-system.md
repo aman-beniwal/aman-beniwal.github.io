@@ -1,65 +1,78 @@
 ---
-title: 'Job Application System | A Controlled Resume Engine'
+title: 'A tool that tailors my resume to each job, honestly'
+label: 'Job Application System'
 emoji: '📄'
-summary: 'A controlled decision-and-document system that turns a job description into a tailored, truthful one-page resume — with human approval kept at the moments that carry real risk.'
-bullets:
-  - 'Builds every resume fresh from a verified master profile, so old resumes never contaminate a new one and nothing gets fabricated.'
-  - 'Scores fit with an honest-no gate, presents three summary drafts for my approval, then produces a lint-checked, ATS-safe one-page PDF.'
-tags: ['AI', 'Automation', 'Systems']
+summary: 'Paste a job description and get a tailored one-page resume, an honest fit score and a tracker row. The v2 rebuild cut the cost of one resume from millions of tokens to about 25,000.'
+tier: 'card'
+badges: ['Private']
+problem: 'Generic resumes make recruiters guess. A free AI rewrite can quietly change numbers or scope.'
+built: 'One AI call plus a script builds a checked one-page resume and a fit score from facts I approved.'
+proof: ['3-9M tokens per resume down to about 25k', '27 roles tracked, 20 applications sent']
+versions: 2
+span: 'Jun 2026 to now'
+tags: ['AI', 'Automation', 'Cost']
 status: 'ongoing'
-order: 5
-date: 2025-08-20
+order: 7
+date: 2026-06-23
+updated: 2026-11-24
+hasTileArt: true
+bullets: ['v2 (9 Nov 2026): one call, about 25k tokens, 51 seconds', 'Skips roles that fit under 45 out of 100']
 ---
 
-> A controlled decision and document-production system for serious applications. Given a verified evidence base and a job description, it decides what should lead, what should be cut, and where human judgement has to stay in the loop.
+## Why I built it
 
-<p class="proj-flow-label">Workflow</p>
+**I wanted a truthful resume for each role, at volume, with no invented facts.**
+A generic resume makes the reader work out why I fit. An AI rewrite is quick, but it can drift: a bigger scope, a rounder number.
 
+## What I built
+
+**A system that turns a job description into a one-page resume and an honest verdict.**
+It scores my fit out of 100, says Apply, Stretch or Skip, and names the biggest risk. Under 45, it skips and builds nothing. Every number comes from a profile of facts I checked myself.
+
+## How it works
+
+**The AI chooses and a script builds.**
 ```mermaid
 flowchart TB
-  A[JD or tracker row] --> B[Extract role, must-haves,<br/>application method]
-  B --> C[Fit score and honest-no gate]
-  C --> D[Select correct role lens]
-  D --> E[Map verified evidence<br/>to role requirements]
-  E --> F[Three summary drafts<br/>for human approval]
-  F --> G[Fresh one-page build<br/>from master profile]
-  G --> H[Lint + source checks<br/>+ PDF page review]
-  H --> I[Optional research, outreach,<br/>strategy, proof-of-work ideas]
-  I --> J[Tracker record and<br/>portfolio learning]
+A[Job description] --> B[One AI call: fit, verdict, picks]
+B --> C[Script: approved lines only]
+C --> D[Checks: facts, page fit]
+D --> E[Resume and tracker row]
 ```
+Nothing is ever sent. I review each result first.
 
-## ⚡ The gist
+## How it evolved
 
-- What it is: an operating system for job applications. It treats an application as a controlled selection problem, not a writing task.
-- What I built: a pipeline that triages the opportunity, reframes verified experience for the specific role, drafts the highest-risk section for my approval, and builds a tailored one-page resume.
-- The hard part: making it personal enough that a recruiter sees the fit, while controlled enough that it never becomes a keyword-stuffed, near-cloned, AI-written resume.
+**The first version was an agent doing a script's job.**
+<ol class="proj-timeline">
+<li><span class="proj-tl-when">Jun to Oct 2026</span><strong class="proj-tl-name">v1: an agent loop</strong><p>104 to 149 agent turns per resume, with 47 hard rules. "Fresh every time" still gave the same bullets: 5 of 6 were word for word identical across two very different roles. <em>What it taught me:</em> more rules did not make it more honest.</p></li>
+<li><span class="proj-tl-when">9 Nov 2026</span><strong class="proj-tl-name">v2: one call and a script</strong><p>I approved the base lines once and let the AI vary only what should vary. I removed most of the rules. <em>What it taught me:</em> measure first, then cut.</p></li>
+</ol>
 
-## 🔍 The detail
+## How I keep it good
 
-### The problem
+**Checks run in code, not in the prompt.**
+A script checks every number and lead verb against my fact list, predicts line counts from font sizes, and fails the build if the page does not fit. LinkedIn pages are flagged "not read" until I supply the exact text.
 
-- A generic resume asks a recruiter to infer relevance. An unconstrained AI rewrite creates the opposite risk: it can sound tailored while quietly changing scope, metrics, ownership, or the real story of my experience.
-- The answer is not one giant prompt. It is a set of explicit gates and decision rights that hold the line where an AI can do reputational damage.
+## Results
 
-### The operating model
+**One resume now costs about 1/100th of what it did.**
+<figure class="proj-chart">
+<figcaption>One resume used 104 to 149 agent turns and 3 to 9 million tokens; v2 uses one call and about 25 thousand.</figcaption>
+<div class="proj-bars">
+<div class="proj-bar" style="--v:100"><span class="proj-bar-label">v1 (low end)</span><span class="proj-bar-value">3M+ tokens</span></div>
+<div class="proj-bar" style="--v:1"><span class="proj-bar-label">v2</span><span class="proj-bar-value">~25k tokens, 51 s</span></div>
+</div>
+<p class="proj-chart-note">v1 measured on Codex runs; v2 on one real job description.</p>
+</figure>
+<ul class="proj-stats"><li><b>27</b><span>roles tracked</span></li><li><b>20</b><span>sent</span></li></ul>
 
-- **Verified master profile** — the facts, dates, metrics, and work examples. It keeps the evidence base stable, so old resumes are never allowed to contaminate a new application.
-- **Role lenses** — what should lead for a specific role family, so the same truthful background can be reframed without becoming inconsistent.
-- **Summary contract and approval gate** — the highest-risk narrative section. The system presents three full summary drafts, then waits for my decision before building any files.
-- **Rule inventory and file ownership** — 50+ interdependent design rules, each with a named source of truth, so different instructions cannot quietly contradict each other.
-- **Deterministic builder and QA** — one-page DOCX/PDF output with source tracing, a content lint, and a visual page check, so every result is readable, ATS-safe, traceable, and genuinely one page.
-- **Tracker and dependency engine** — what to research, produce, and learn from each application, so the system does not do expensive work by default but still keeps a record that improves over time.
+## Still open
 
-### The rules that matter most
+**I cannot say it gets interviews.**
+I did not record outcomes, so I claim none. The v2 saving comes from one fresh run plus pilots, a small sample. The real bottleneck is finding roles and filling in portals, not the resume.
 
-- Never fabricate; build fresh from the master profile.
-- Stop weak-fit applications at the honest-no threshold unless I override.
-- Mirror job-description language only when it means the same real work.
-- Never build the final files before summary approval.
-- Do not distort formatting to force a one-page result.
-- Draft outreach, but never send it.
+## Try it
 
-### What it adds up to
-
-- The workflow turns an application from a one-off writing task into a repeatable operating process: triage the opportunity, surface the genuine objection, decide the research depth, build the tailored one-page resume, and preserve the result and outcome in one place.
-- The complexity is not ornamental. It solves a real coordination problem between evidence, judgement, writing, document production, and learning — automating the repeatable structure while holding human control at the consequential moments.
+**It is private.**
+It holds my real profile and tracker. A template with fictional data is possible later.
