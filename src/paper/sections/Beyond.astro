@@ -67,7 +67,7 @@ const bg = baseSlash + 'paper/backgrounds/';
 const sky = [
   { src: 'sky-g1', w: 560, y: 4, d: 120, dl: -30, x: -8, flip: false, o: 1 },
   { src: 'sky-g2', w: 470, y: 16, d: 150, dl: -105, x: 60, flip: false, o: 1 },
-  { src: 'sky-g3', w: 200, y: 168, d: 180, dl: -81, x: 38, flip: false, o: 1 },
+  { src: 'sky-g3', w: 200, y: 112, d: 180, dl: -81, x: 38, flip: false, o: 1 },
   { src: 'sky-g1', w: 380, y: 96, d: 165, dl: -3, x: 22, flip: true, o: 0.75 },
   { src: 'sky-g3', w: 150, y: 40, d: 135, dl: -67, x: 46, flip: true, o: 0.85 },
 ];
@@ -109,16 +109,6 @@ const slides = onRepeat.slides as { src: string; title: string; subtitle: string
       {/* 20 Aug 2026 (queue r3): capitalised "Work" (item 66). */}
       Beyond Work
     </h2>
-    <p
-      class="beyond-sub"
-      data-lab-id="beyond.subtitle"
-      data-lab-kind="flow"
-      data-lab-label="Books subtitle"
-      data-lab-group="Beyond"
-      data-lab-props="fontSize,color,marginBottom,font"
-    >
-      Books I enjoyed reading and would like to recommend.
-    </p>
   </div>
 
   <div
@@ -130,6 +120,7 @@ const slides = onRepeat.slides as { src: string; title: string; subtitle: string
     data-lab-group="Beyond"
     data-lab-props="gap,paddingTop,paddingBottom"
   >
+    <h3 class="beyond-subhead">Books I enjoyed reading and would like to recommend.</h3>
     <div class="book-filter" role="group" aria-label="Show books by category">
       <button type="button" class="cat-chip" data-cat="all" aria-pressed="true">All</button>
       {usedCats.map((k) => (
@@ -157,8 +148,7 @@ const slides = onRepeat.slides as { src: string; title: string; subtitle: string
   </div>
 
   <div class="beyond-inner beyond-quotes">
-    <h3 class="beyond-subhead">Favourite quotes of 2026</h3>
-    <p class="beyond-sub">A few quotes I read this year that had a profound impact on me.</p>
+    <h3 class="beyond-subhead">Quotes I read in 2026 that had a profound impact on me.</h3>
 
     <div class="stamp" data-stamp>
       <div class="stamp-shadow">
@@ -190,17 +180,16 @@ const slides = onRepeat.slides as { src: string; title: string; subtitle: string
   </div>
 
   <div class="beyond-inner">
-    <p
-      class="beyond-sub beyond-sub-music"
+    <h3
+      class="beyond-subhead beyond-sub-music"
       data-lab-id="beyond.music-subtitle"
       data-lab-kind="flow"
-      data-lab-label="Music subtitle"
+      data-lab-label="Music heading"
       data-lab-group="Beyond"
       data-lab-props="fontSize,color,marginTop,marginBottom,font"
     >
-      A small snapshot of what I have been listening to lately.<br />
-      These are the top songs from my Spotify repeat playlist.
-    </p>
+      Songs I have been listening to lately, from my Spotify On Repeat.
+    </h3>
   </div>
 
   <div
@@ -295,7 +284,7 @@ const slides = onRepeat.slides as { src: string; title: string; subtitle: string
 
   /* ---- Books: category chips + kraft pockets ---- */
   .beyond-books {
-    margin-top: 32px;
+    margin-top: 8px;
     --kraft: #6e4a36;
     --cream: #efe6d2;
   }
@@ -454,11 +443,15 @@ const slides = onRepeat.slides as { src: string; title: string; subtitle: string
     letter-spacing: -0.02em;
     line-height: 1.1;
     color: var(--ink);
-    margin: 0 0 14px;
+    margin: 0 0 28px;
+    text-wrap: balance;
+  }
+  .beyond-subhead.beyond-sub-music {
+    margin-top: 96px;
   }
   .stamp {
     max-width: 520px;
-    margin: 36px auto 0;
+    margin: 8px auto 0;
   }
   .stamp-shadow {
     filter: drop-shadow(0 1px 1px rgba(60, 40, 25, 0.14)) drop-shadow(0 10px 14px rgba(60, 40, 25, 0.18));
@@ -628,6 +621,7 @@ const slides = onRepeat.slides as { src: string; title: string; subtitle: string
       --k: 0.62;
     }
     .beyond-sub-music,
+    .beyond-subhead.beyond-sub-music,
     .beyond-quotes {
       margin-top: 64px;
     }
