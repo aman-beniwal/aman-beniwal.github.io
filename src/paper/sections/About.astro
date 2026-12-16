@@ -53,11 +53,13 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
           data-lab-group="About"
           data-lab-props="fontSize,lineHeight,color,marginTop,marginBottom,font,maxWidth"
         >
+          {/* 3 Dec 2026 (audit Phase 0): career-break paragraph removed on
+              Aman's request while he decides how to describe the past year.
+              Replaced with the AI-building line, no dates. */}
           <p>
-            Took a career break in January 2026 to focus on certain important personal
-            responsibilities and introspect on the career journey ahead. Worked with an NGO to
-            structure their database and automate M&amp;E, alongside learning AI system design
-            from first principles and building a few projects and agents.
+            I also design and build AI systems, and I use several of them in my own work every
+            day. Building them myself is how I learnt what these tools are good at and where
+            they fail. A few of them are below, under AI Projects.
           </p>
         </div>
         <div
@@ -68,8 +70,8 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
           data-lab-props="fontSize,lineHeight,color,marginTop,font,maxWidth"
         >
           <p>
-            Now looking for AI-focused strategic roles where innovation is used to do good for
-            our society and the planet.
+            Now looking for Chief of Staff and AI strategy roles, where innovation is used to do
+            good for our society and the planet. Based in Jaipur and open to relocating.
           </p>
         </div>
       </div>
@@ -78,6 +80,8 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
         <img
           class="about-litho"
           src={`${baseSlash}paper/decor/litho-grid.png`}
+          loading="lazy"
+          decoding="async"
           alt=""
           aria-hidden="true"
         />

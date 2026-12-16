@@ -42,6 +42,8 @@ interface Props {
   labLabel?: string;
   labGroup?: string;
   class?: string;
+  /** Above-the-fold photo: load immediately at high priority (no lazy). */
+  eager?: boolean;
 }
 
 const {
@@ -58,6 +60,7 @@ const {
   labLabel,
   labGroup = 'Photos',
   class: className = '',
+  eager = false,
 } = Astro.props;
 
 const base = import.meta.env.BASE_URL;
@@ -82,7 +85,9 @@ const tapeA = TAPES[h % TAPES.length];
 const tapeB = TAPES[((h >>> 3) + 2) % TAPES.length];
 const tapeSize = tapeSizeProp ?? (size === 'large' ? 132 : 98);
 
-const url = (t: string) => `${baseSlash}paper/tape/${t}.png`;
+// 3 Dec 2026 (audit Phase 0): small WebP tapes (9-19 KB) replace the 1200px
+// PNGs (365-863 KB each) that were shown about 55px wide.
+const url = (t: string) => `${baseSlash}paper/tape/${t}.webp`;
 ---
 
 <figure
@@ -100,15 +105,17 @@ const url = (t: string) => `${baseSlash}paper/tape/${t}.png`;
     data-lab-group={labGroup}
     data-lab-props="maxWidth,marginTop,marginBottom,shadow"
     data-lab-asset="photos"
-    loading="lazy"
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={eager ? 'high' : undefined}
+    decoding="async"
   />
 
   {count === 1 ? (
-    <img class="paper-tape tape-center" src={url(tapeA)} alt="" aria-hidden="true" />
+    <img class="paper-tape tape-center" src={url(tapeA)} alt="" aria-hidden="true" loading={eager ? 'eager' : 'lazy'} />
   ) : (
     <>
-      <img class="paper-tape tape-left" src={url(tapeA)} alt="" aria-hidden="true" />
-      <img class="paper-tape tape-right" src={url(tapeMatch ? tapeA : tapeB)} alt="" aria-hidden="true" />
+      <img class="paper-tape tape-left" src={url(tapeA)} alt="" aria-hidden="true" loading={eager ? 'eager' : 'lazy'} />
+      <img class="paper-tape tape-right" src={url(tapeMatch ? tapeA : tapeB)} alt="" aria-hidden="true" loading={eager ? 'eager' : 'lazy'} />
     </>
   )}
 </figure>

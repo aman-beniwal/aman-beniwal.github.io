@@ -10,6 +10,7 @@
  */
 
 import PaperPhoto from '../components/PaperPhoto.astro';
+import SheetCard from '../components/SheetCard.astro';
 
 const base = import.meta.env.BASE_URL;
 const baseSlash = base.endsWith('/') ? base : base + '/';
@@ -37,22 +38,29 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
         data-lab-props="fontSize,letterSpacing,lineHeight,color,align,marginTop,marginBottom,maxWidth,font"
         data-lab-variant-of="hero.title"
       >
-        Hi, I am Aman
+        Hi, I am Aman Beniwal
       </h1>
 
-      <img
-        class="hero-title-image lab-variant-hidden"
-        data-lab-id="hero.title.image"
-        data-lab-kind="flow"
-        data-lab-label="Hero heading (image)"
-        data-lab-group="Hero"
-        data-lab-props="maxWidth,marginTop,marginBottom,align,opacity"
-        data-lab-variant-of="hero.title"
-        data-lab-asset="text"
-        src={`${baseSlash}paper/text/advercase-letterpress.png`}
-        alt="Hi, I am Aman"
-      />
+      {/* 3 Dec 2026 (audit Phase 0): the letterpress image variant is for the
+          dev-only layout editor. Rendered in dev only, since a hidden <img>
+          still downloads (181 KB) on the live site. */}
+      {import.meta.env.DEV && (
+        <img
+          class="hero-title-image lab-variant-hidden"
+          data-lab-id="hero.title.image"
+          data-lab-kind="flow"
+          data-lab-label="Hero heading (image)"
+          data-lab-group="Hero"
+          data-lab-props="maxWidth,marginTop,marginBottom,align,opacity"
+          data-lab-variant-of="hero.title"
+          data-lab-asset="text"
+          src={`${baseSlash}paper/text/advercase-letterpress.png`}
+          alt="Hi, I am Aman Beniwal"
+        />
+      )}
 
+      {/* 3 Dec 2026 (audit Phase 0): says what Aman does and wants, instead of
+          "Figuring out the rest". */}
       <p
         class="hero-subtitle"
         data-lab-id="hero.subtitle"
@@ -61,10 +69,20 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
         data-lab-group="Hero"
         data-lab-props="fontSize,letterSpacing,lineHeight,color,align,marginTop,marginBottom,maxWidth,font"
       >
-        Strategy generalist and AI builder.<br />Figuring out the rest.
+        Strategy generalist and AI builder. I help leaders turn messy problems into clear
+        decisions, and I build AI systems that do the repetitive work.
       </p>
 
-      <!-- 20 Aug 2026 (queue): hero CTA row removed. -->
+      <p class="hero-seeking">
+        Looking for <strong>Chief of Staff</strong> and <strong>AI strategy</strong> roles.
+        Jaipur, open to relocate.
+      </p>
+
+      <div class="hero-cta-row">
+        <a class="hero-cta hero-cta-primary" href="mailto:beniwalaman2@gmail.com">Email me</a>
+        <a class="hero-cta" href="https://www.linkedin.com/in/aman-beniwal/" target="_blank" rel="noopener">LinkedIn</a>
+        <a class="hero-cta hero-cta-quiet" href="#projects">See my work</a>
+      </div>
 
       <!-- 20 Aug 2026 (queue r2): engineering-grid layer behind the photo
            removed. -->
@@ -76,6 +94,7 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
           size="small"
           seed="hero-aman"
           frame="polaroid"
+          eager
           labId="hero.photo"
           labLabel="Aman's photo"
           labGroup="Hero"
@@ -97,18 +116,11 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
     aria-hidden="true"
   />
 
+  {/* 3 Dec 2026 (audit Phase 0): the spreadsheet is now real HTML (SheetCard)
+      instead of the xlscr2.webp screenshot, so it reads on phones and its rows
+      can be edited in one place. */}
   <div class="hero-side">
-    <PaperPhoto
-      src={`${baseSlash}paper/objects/xlscr2.webp`}
-      alt="A spreadsheet about Aman — role, location, what he's looking for, and what drives him"
-      width="100%"
-      size="large"
-      seed="hero-spreadsheet"
-      tapeMatch
-      labId="hero.spreadsheet"
-      labLabel="About-me spreadsheet"
-      labGroup="Hero"
-    />
+    <SheetCard />
   </div>
 
 </section>
@@ -209,8 +221,65 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
     margin: 0;
   }
 
-  /* 20 Aug 2026 (queue): .hero-cta-row / .hero-cta / .hero-cta:hover
-     removed along with the CTA markup above. */
+  /* 3 Dec 2026 (audit Phase 0): target-role line and a CTA row brought back,
+     so a recruiter knows what Aman wants and has a next step on screen 1. */
+  .hero-subtitle {
+    max-width: 34ch;
+  }
+  .hero-seeking {
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.5;
+    color: rgba(244, 239, 224, 0.92);
+    margin: 18px 0 0;
+    max-width: 40ch;
+  }
+  .hero-seeking strong {
+    font-weight: 600;
+    color: var(--paper-hero-ink);
+  }
+  .hero-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+  }
+  .hero-cta {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 4px;
+    border: 1px solid rgba(244, 239, 224, 0.55);
+    color: var(--paper-hero-ink);
+    font-family: var(--font-body);
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .hero-cta:hover {
+    background: rgba(244, 239, 224, 0.1);
+    border-color: var(--paper-hero-ink);
+  }
+  .hero-cta-primary {
+    background: var(--paper-hero-ink);
+    color: #3b2416;
+    border-color: var(--paper-hero-ink);
+  }
+  .hero-cta-primary:hover {
+    background: #fffaf0;
+    color: #3b2416;
+  }
+  .hero-cta-quiet {
+    border-color: transparent;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .hero-cta:focus-visible {
+    outline: 2px solid var(--paper-hero-ink);
+    outline-offset: 3px;
+  }
 
   /* 19 Aug 2026 (execution round): pulled tight against the subtitle above
      it (change 1) — was a 32px gap between the whole copy block and the
@@ -263,12 +332,32 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
      diorama size. Shifted left (52% → 46%) so it clears the right frame
      border with real breathing room instead of crowding it. Nudged up
      (24% → 15%) per Aman's request. */
+  /* 3 Dec 2026 (audit Phase 0): the longer "Hi, I am Aman Beniwal" title
+     ran under the sheet at 15%. Pinned in px below the title instead (title
+     ends ~186px into the hero; the tape pokes ~40px above the sheet). */
   .hero-side {
     position: absolute;
     left: 46%;
-    top: 15%;
+    top: 236px;
     width: 48%;
     z-index: 1;
+  }
+
+  /* 3 Dec 2026 (audit Phase 0): small laptops (861-1199px). The copy and
+     the sheet compete for width here; narrow the copy and push the sheet
+     right so the tape never sits on text. */
+  @media (min-width: 861px) and (max-width: 1199px) {
+    .hero-subtitle {
+      font-size: 18px;
+      max-width: 28ch;
+    }
+    .hero-seeking {
+      max-width: 30ch;
+    }
+    .hero-side {
+      left: 50%;
+      width: 46%;
+    }
   }
 
   /* 26 Aug 2026: cream starburst, bottom-left corner of the hero panel,
@@ -306,10 +395,12 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
     .hero-inner {
       flex-direction: column;
     }
+    /* 3 Dec 2026: the sheet is live HTML now; give it the column width so
+       its text stays readable instead of shrinking with a fixed box. */
     .hero-side {
       position: static;
-      width: 240px;
-      max-width: 62vw;
+      width: 100%;
+      max-width: 420px;
       margin-top: 28px;
     }
     /* 26 Aug 2026: a <figure> carries a UA default margin-inline:40px that
@@ -352,6 +443,9 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
     .hero-subtitle {
       font-size: 17px;
     }
+    .hero-seeking {
+      font-size: 15px;
+    }
     /* 24 Aug 2026 (mobile queue): Aman's headshot read too big next to the
        diorama on phones. Shrink it and centre it in the column. !important
        beats PaperPhoto's inline width. */
@@ -366,8 +460,8 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
        larger hero object. 26 Aug: it's now the spreadsheet screenshot, so it's
        sized a little larger again for the small text to stay legible. */
     .hero-side {
-      width: 300px;
-      max-width: 88vw;
+      width: calc(100% - 32px);
+      max-width: 400px;
       margin-inline: auto;
       margin-top: 20px;
     }
@@ -393,8 +487,8 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
       width: 132px !important;
     }
     .hero-side {
-      width: 300px;
-      max-width: 90vw;
+      width: calc(100% - 24px);
+      max-width: 100%;
       margin-top: 16px;
     }
   }

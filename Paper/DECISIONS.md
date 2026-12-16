@@ -728,3 +728,27 @@ Fixed narrowly with `.hero-side :global(.paper-photo){ margin-inline: 0 }` in th
 Education on desktop, which were tuned with the offset present). If we ever want a
 clean sweep, reset `margin-inline` in PaperPhoto and re-check every photo's desktop
 position. Verified centred + inside frame + 0 overflow at 393; desktop unchanged.
+
+## 15-16 Dec 2026: Skills tree and Beyond Work (built in Claude Duet)
+
+- Skills: the engraved tree with five bunches replaced the old chip lists.
+  Aman signed it off on 16 Dec.
+- Beyond Work: the gliding book belt was replaced by covers in kraft paper
+  pockets, with a category filter. Covers sit straight, all the same height.
+  Categories were rethought (no "self-growth"; Siddhartha is philosophy;
+  the Almanack is mental models plus finance) and coloured by colour
+  psychology. A book can have several tags; the pocket shows the first.
+- A "Favourite quotes" block sits between books and music: a vintage stamp
+  on kraft paper, one quote at a time, arrows plus a 7 second auto-advance.
+  Each quote gets its own engraving and paper colour.
+- The photo clouds were replaced by engraved clouds in several blues that
+  drift and loop.
+- Every element is straight, no tilts. Each round was checked on desktop
+  (1280) and phone (390) before Aman saw it.
+- Each block now has one heading, in Aman's own words: "Books I enjoyed
+  reading and would like to recommend.", "Quotes I read in 2026 that had a
+  profound impact on me.", "Songs I have been listening to lately, from my
+  Spotify On Repeat."
+- Hero brown: Aman tried warmer and brighter versions and kept the
+  original.
+

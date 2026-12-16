@@ -13,33 +13,76 @@ const logoBase = baseSlash + 'logos/';
 
 // 20 Aug 2026 (queue r2): short hyphen inside date ranges, "|" between a
 // title and its qualifier (dash cleanup, per queue).
-const experience = [
+//
+// 3 Dec 2026 (audit Phase 0): each role gets a few `points`, one skill each
+// (label + one plain sentence). Aman's rule: 3-4 points max, no metrics, no
+// keyword-stuffed resume language. Facts come from the Job Application
+// System master profile and his LinkedIn text; the wording is plain on purpose.
+type Point = { label: string; text: string };
+type Role = { title: string; period: string; notes?: string[]; points?: Point[] };
+type Entry = { org: string; logo?: string; roles: Role[] };
+
+const experience: Entry[] = [
   {
     org: 'Infosys',
     logo: 'infosys.svg',
     roles: [
-      { title: 'Analyst | Corporate Strategy', period: 'Dec 2023 - Dec 2025' },
-      { title: 'Associate Functional Consultant', period: 'Jun 2022 - Nov 2023' },
+      {
+        title: 'Analyst | Corporate Strategy',
+        period: 'Dec 2023 - Dec 2025',
+        points: [
+          { label: 'Data analysis', text: 'Analysed company-wide data to find revenue leakages and pricing gaps.' },
+          { label: 'Pricing and margins', text: 'Worked on improving operating margins, through better pricing and by fixing operational inefficiencies.' },
+          { label: 'Stakeholder management', text: 'Worked with delivery, sales, HR and finance teams to take changes from analysis to execution.' },
+          { label: 'Leadership reporting', text: 'Built dashboards and reports for leadership, and automated the routine reporting in Excel and Power BI.' },
+        ],
+      },
+      {
+        title: 'Associate Functional Consultant',
+        period: 'Jun 2022 - Nov 2023',
+        points: [
+          { label: 'Bids', text: 'Coordinated RFP bids across the sales, delivery and legal teams.' },
+          { label: 'Sales material', text: 'Built case studies and pitch decks with the sales teams.' },
+        ],
+      },
     ],
   },
   {
     org: 'appengine.ai',
     logo: 'appengine.png',
-    roles: [{ title: 'Associate Intern', period: 'Jun - Aug 2021' }],
+    roles: [
+      {
+        title: 'Associate Intern',
+        period: 'Jun - Aug 2021',
+        points: [{ label: 'Team lead', text: "Led a team of 7 to revamp the company's flagship B-school case competition." }],
+      },
+    ],
   },
   {
     org: 'Plutomen Technologies',
     logo: 'plutomen.png',
-    roles: [{ title: 'Summer Intern', period: 'Apr - Jul 2021' }],
+    roles: [
+      {
+        title: 'Summer Intern',
+        period: 'Apr - Jul 2021',
+        points: [{ label: 'Strategy support', text: 'Worked with the founder on market research, go-to-market plans and investor decks.' }],
+      },
+    ],
   },
   {
     org: 'Lemon Tree Hotels',
     logo: 'lemontree.png',
-    roles: [{ title: 'Sales & Marketing Intern', period: 'May 2019' }],
+    roles: [
+      {
+        title: 'Sales & Marketing Intern',
+        period: 'May 2019',
+        points: [{ label: 'Corporate sales', text: 'Joined corporate sales visits and helped build the sales pipeline.' }],
+      },
+    ],
   },
 ];
 
-const education = [
+const education: Entry[] = [
   {
     org: 'Institute of Management, Nirma University',
     logo: 'nirma.png',
@@ -58,9 +101,30 @@ const education = [
   },
 ];
 
-const volunteering = [
-  { org: 'Asaadharan NGO', roles: [{ title: 'Volunteer', period: 'Apr - Jun 2026' }] },
-  { org: 'Naya Sawera NGO', roles: [{ title: 'Volunteer', period: 'May 2018' }] },
+const volunteering: Entry[] = [
+  {
+    org: 'Asaadharan NGO',
+    roles: [
+      {
+        title: 'Volunteer',
+        period: 'Apr - Jun 2026',
+        points: [
+          { label: 'Monitoring and evaluation', text: "Designed an AI-automated system to track the NGO's programme indicators." },
+          { label: 'Data', text: 'Brought their records from several sources into one database, with dashboards on top.' },
+        ],
+      },
+    ],
+  },
+  {
+    org: 'Naya Sawera NGO',
+    roles: [
+      {
+        title: 'Volunteer',
+        period: 'May 2018',
+        points: [{ label: 'Teaching and outreach', text: 'Taught children at a Jaipur orphanage and helped run food drives and health camps.' }],
+      },
+    ],
+  },
 ];
 ---
 
@@ -107,9 +171,18 @@ const volunteering = [
               <div class="cv-text">
                 <p class="cv-org">{item.org}</p>
                 {item.roles.map((r) => (
-                  <p class="cv-role">
-                    {r.title} <span class="cv-period">({r.period})</span>
-                  </p>
+                  <>
+                    <p class="cv-role">
+                      {r.title} <span class="cv-period">({r.period})</span>
+                    </p>
+                    {r.points && (
+                      <ul class="cv-points">
+                        {r.points.map((pt) => (
+                          <li><span class="cv-pt-label">{pt.label}:</span> {pt.text}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </>
                 ))}
               </div>
             </div>
@@ -179,9 +252,18 @@ const volunteering = [
               <div class="cv-text">
                 <p class="cv-org">{item.org}</p>
                 {item.roles.map((r) => (
-                  <p class="cv-role">
-                    {r.title} <span class="cv-period">({r.period})</span>
-                  </p>
+                  <>
+                    <p class="cv-role">
+                      {r.title} <span class="cv-period">({r.period})</span>
+                    </p>
+                    {r.points && (
+                      <ul class="cv-points">
+                        {r.points.map((pt) => (
+                          <li><span class="cv-pt-label">{pt.label}:</span> {pt.text}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </>
                 ))}
               </div>
             </div>
@@ -300,6 +382,35 @@ const volunteering = [
     color: var(--ink-soft);
     margin: 2px 0 0;
     margin-left: 20px;
+  }
+
+  /* 3 Dec 2026 (audit Phase 0): one-skill points under each role. */
+  .cv-points {
+    list-style: none;
+    margin: 8px 0 14px;
+    padding: 0;
+  }
+  .cv-points li {
+    font-family: var(--font-body);
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: var(--ink);
+    margin: 0 0 6px;
+    padding-left: 14px;
+    position: relative;
+  }
+  .cv-points li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.62em;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--ink-soft);
+  }
+  .cv-pt-label {
+    font-weight: 700;
   }
 
   /* 20 Aug 2026 (mobile): confirmed single-column CV grid holds at 767 and
