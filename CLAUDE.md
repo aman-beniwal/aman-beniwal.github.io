@@ -41,6 +41,45 @@ them — they will waste the context window otherwise.
 back; sync changes into the matching `src/content/projects/<id>.md` files. Keep
 the two in agreement.
 
+## Work done from Claude Duet (cloud), Dec 2026
+
+Some rounds were built in Claude Duet cloud sessions that push straight to
+`main`. So **always `git pull` before you start**, and check `git status`
+first so local edits aren't lost.
+
+**Skills section** (`src/paper/sections/Skills.astro`, art in
+`public/paper/skills-tree/`): one engraved beech tree with five coloured
+bunches (strategy blue, AI yellow, curiosity plum, creative terracotta,
+leading green). Bunch names, skills, tools and proof are in the `bunches`
+array at the top. Settled by Aman on 16 Dec; don't redesign it.
+
+**Beyond Work** (`src/paper/sections/Beyond.astro`, art in
+`public/paper/beyond/`). Three blocks, each with one heading in the
+`.beyond-subhead` style (Aman's own wording, keep it):
+- **Books.** `books` array at the top. Each book has `title`, `author`,
+  `cover` (a file in `public/book-covers/`) and `tags`. The first tag shows on
+  the kraft pocket; every tag counts for the category filter. Category names
+  and colours are in `cats` (colours picked by colour psychology: blue for
+  startups and technology). A category chip only shows once a book carries
+  it, so Neuroscience, Technology and Fiction appear on their own later.
+  Covers are cropped to a 2:3 shape by CSS, so any new cover (even a wide one)
+  comes out the same height. Not built yet: a "See all books" page for the
+  full list of about 40 books, waiting on Aman's list.
+- **Quotes.** `quotes` array: text, author, source, an engraving (`art`) and
+  a paper. The five quotes there now are placeholders until Aman sends his
+  own. Engravings available (cream and ink versions in `public/paper/beyond/`
+  as `e-<name>-cream.webp` / `e-<name>-ink.webp`): tree, sun, globe, compass,
+  hourglass, watch, balloon, anchor, train. Aman rejected a key and two
+  others; don't bring them back. The stamp moves on every 7 seconds and has
+  working arrows.
+- **Music.** Coverflow from Spotify On Repeat, unchanged.
+- **Clouds.** `sky` array: engraved cloud groups `sky-g1..3.webp`, tinted in
+  different blues, some flipped. They drift left to right on a loop, pause
+  when the section is off screen, and stand still for reduced motion.
+
+**Hero paper.** Aman looked at warmer and brighter versions of the hero brown
+on 16 Dec and chose to keep it exactly as it is. Don't change it unasked.
+
 ## Conventions / gotchas
 
 - **Deploy:** commit + push to `main` only when asked; it goes live.
