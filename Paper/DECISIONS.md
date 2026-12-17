@@ -269,7 +269,7 @@ plainly since it reverses part of a relayed instruction:
 What I did add from that same message, since it was safe: `@fontsource/poppins`
 (400/500/600, the reference site's real body face) and
 `@fontsource/baskervville` (a second serif, also on the reference site).
-Skipped Biro Script (handwriting — Aman doesn't want a script face anyway)
+Skipped Biro Script (handwriting; an earlier session assumed Aman didn't want a script face, but on 17 Dec 2026 he said he never ruled one out)
 and GT Standard (Grilli Type, commercial) — both unavailable/undesired.
 
 **Font switching.** `--font-display` / `--font-body` / `--font-mono` in

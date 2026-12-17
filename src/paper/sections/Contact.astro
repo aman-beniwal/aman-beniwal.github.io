@@ -80,7 +80,7 @@
     background-image: var(--paper-hero-bg);
     background-size: cover;
     background-position: center;
-    padding-block: 110px;
+    padding-block: clamp(64px, 7vw, 110px);
     color: var(--paper-hero-ink);
     position: relative;
   }
@@ -112,17 +112,17 @@
   .contact-heading {
     font-family: var(--font-display);
     font-weight: 400;
-    font-size: clamp(48px, 7vw, 88px);
+    font-size: calc(var(--fs-display) * 1.12);
     letter-spacing: -0.03em;
     line-height: 1.05;
     color: var(--paper-hero-ink);
     text-shadow: var(--letterpress-ondark);
-    margin: 0 0 40px;
+    margin: 0 0 var(--space-head);
   }
 
   .contact-ask {
     font-family: var(--font-body);
-    font-size: 19px;
+    font-size: var(--fs-lead);
     line-height: 1.55;
     max-width: 46ch;
     margin: -12px 0 32px;
@@ -137,7 +137,7 @@
 
   .contact-line {
     font-family: var(--font-body);
-    font-size: 18px;
+    font-size: var(--fs-body);
     margin: 0;
     display: flex;
     align-items: center;
@@ -146,7 +146,7 @@
 
   .contact-label {
     font-family: var(--font-mono);
-    font-size: 12.5px;
+    font-size: 13px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: rgba(244, 239, 224, 0.72);
@@ -180,7 +180,7 @@
 
   .contact-subheading {
     font-family: var(--font-mono);
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 400;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -199,7 +199,7 @@
 
   .contact-social-list a {
     font-family: var(--font-body);
-    font-size: 18px;
+    font-size: var(--fs-body);
   }
 
   /* 20 Aug 2026 (mobile): this section had no responsive rules at all — the

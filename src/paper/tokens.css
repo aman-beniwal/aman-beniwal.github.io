@@ -85,7 +85,7 @@
     outright, not something to wave through here.
 
     The full switchable set, all self-hosted, all real fonts (no
-    handwriting/script face anywhere, including tiny eyebrow labels):
+    handwriting/script face in use yet; Aman never ruled one out, 17 Dec 2026):
 
       --font-display options (serif)
         'Sorts Mill Goudy'  — default. The reference site's real heading face.
@@ -216,6 +216,26 @@
   /* The dark green hero keeps its paper texture even though the cream page
      ground is flat. Page --grain sits near zero; this is independent. */
   --grain-hero: 0.55;
+
+  /* ---- 17 Dec 2026 revamp: sizes that follow the screen. ----
+     Everything used to be fixed px tuned on a widescreen monitor, so on a
+     14" laptop (1280-1512px wide, ~700-850px tall) headings were 72-88px,
+     body 18px and the hero alone was taller than the screen. These scale
+     between ~1280px and ~1920px: laptop sizes at the bottom, close to the old
+     sizes at the top. Phones keep their own px overrides in each section.
+       token            1280   1512   1920                                    */
+  /* Handwriting for small notes (17 Dec 2026). Backups: 'Nothing You Could Do', 'Homemade Apple'. */
+  --font-hand: 'Reenie Beanie', 'Bradley Hand', cursive;
+  --fs-display: clamp(38px, 3.125vw + 4px, 66px);   /*  44     51     64  */
+  --fs-subhead: clamp(23px, 1.25vw + 9px, 34px);    /*  25     28     33  */
+  --fs-tile:    clamp(21px, 0.78vw + 12px, 29px);   /*  22     24     27  */
+  --fs-h3:      clamp(19px, 0.6vw + 12px, 25px);    /*  19.7   21     23.5 */
+  --fs-lead:    clamp(16px, 0.39vw + 11.5px, 19.5px); /* 16.5  17.4   19  */
+  --fs-body:    clamp(15.5px, 0.234vw + 12.5px, 17.5px); /* 15.5 16  17  */
+  --lh-body: 1.65;
+  --space-section: clamp(48px, 5vw, 96px);          /*  64     76     96  */
+  --space-block: clamp(48px, 5vw, 96px);            /* gap between blocks */
+  --space-head: clamp(22px, 2.1vw, 40px);           /*  27     32     40  */
 }
 
 /* 3 Dec 2026 (audit Phase 0): on phones the 150px desktop gutter left a

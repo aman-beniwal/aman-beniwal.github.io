@@ -314,7 +314,7 @@ function orgSpan(e: Entry): string | null {
        out — read as too close (Aman). Bumped back up to 56px; combined with
        About's bottom padding this is the gap between About's last paragraph
        and the Experience heading. */
-    padding-block: 56px 24px;
+    padding-block: clamp(32px, 3.5vw, 56px) 24px;
     position: relative;
   }
 
@@ -330,8 +330,10 @@ function orgSpan(e: Entry): string | null {
      cramped them). The photo just tucks into the bottom-right corner. */
   .education-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 64px;
+    /* 17 Dec 2026: Experience is the longer column, so it gets more width
+       (fewer wrapped lines) and the two columns end closer together. */
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+    gap: clamp(40px, 4.5vw, 64px);
   }
 
   /* 20 Aug 2026 (queue r2): 12.5px read as body text — bumped to 15px. */
@@ -347,13 +349,13 @@ function orgSpan(e: Entry): string | null {
   }
 
   .education-colhead-alt {
-    margin-top: 40px;
+    margin-top: clamp(28px, 2.6vw, 40px);
   }
 
   .cv-entry {
     display: flex;
     gap: 14px;
-    margin-top: 22px;
+    margin-top: 16px;
   }
 
   .cv-entry:first-of-type {
@@ -385,7 +387,7 @@ function orgSpan(e: Entry): string | null {
   .cv-org {
     font-family: var(--font-display);
     font-weight: 700;
-    font-size: 18px;
+    font-size: clamp(16px, 0.25vw + 13px, 18px);
     color: var(--ink);
     margin: 0 0 4px;
   }
@@ -402,7 +404,7 @@ function orgSpan(e: Entry): string | null {
   .cv-role {
     font-family: var(--font-body);
     font-weight: 600;
-    font-size: 15px;
+    font-size: 14.5px;
     color: var(--ink);
     margin: 0;
   }
@@ -429,7 +431,7 @@ function orgSpan(e: Entry): string | null {
   /* 3 Dec 2026 (audit Phase 0): one-skill points under each role. */
   .cv-points {
     list-style: none;
-    margin: 8px 0 14px;
+    margin: 6px 0 8px;
     padding: 0;
   }
   .cv-points li {
@@ -437,7 +439,7 @@ function orgSpan(e: Entry): string | null {
     font-size: 14.5px;
     line-height: 1.5;
     color: var(--ink);
-    margin: 0 0 6px;
+    margin: 0 0 4px;
     padding-left: 14px;
     position: relative;
   }

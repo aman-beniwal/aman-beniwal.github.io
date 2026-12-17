@@ -73,6 +73,11 @@ const desc =
         in at ~6-8 s. Ask for it first, at high priority. */}
     <link rel="preload" as="image" href="/paper/backgrounds/terracotta-fibre-terracotta.webp" fetchpriority="high" />
     <link rel="preload" as="font" type="font/woff2" href={goudyWoff2} crossorigin />
+    {/* 17 Dec 2026: handwriting face for two small notes (Aman picked Reenie
+        Beanie; backups he liked: Nothing You Could Do, Homemade Apple).
+        Loaded from Google Fonts for now; self-host before going live. */}
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reenie+Beanie&display=swap" />
     <link rel="preload" as="font" type="font/woff2" href="/fonts/satoshi/Satoshi-Variable.woff2" crossorigin />
   </head>
   <body>
@@ -409,7 +414,7 @@ const desc =
         font-family: var(--font-body);
         /* 19 Aug 2026: bumped up from 16px — 16 read too small for
            comfortable reading. Section-level copy sizes scale from this. */
-        font-size: 18px;
+        font-size: var(--fs-body);
         line-height: 1.6;
         -webkit-font-smoothing: antialiased;
       }
@@ -589,7 +594,7 @@ const desc =
       .site-footer p {
         margin: 0;
         font-family: var(--font-mono);
-        font-size: 11.5px;
+        font-size: 13px;
         letter-spacing: 0.03em;
         color: var(--ink-soft);
       }

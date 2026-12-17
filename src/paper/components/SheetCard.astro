@@ -21,7 +21,8 @@ const rows: Row[] = [
 ];
 const sel = rows.findIndex((r) => r.selected);
 const selRef = `B${sel + 1}`;
-const blanks = [rows.length + 1, rows.length + 2, rows.length + 3];
+// 17 Dec 2026 revamp: two empty rows (was three) so the hero fits a laptop screen.
+const blanks = [rows.length + 1, rows.length + 2];
 
 const base = import.meta.env.BASE_URL;
 const baseSlash = base.endsWith('/') ? base : base + '/';

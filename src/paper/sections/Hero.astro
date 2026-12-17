@@ -99,9 +99,16 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
           labLabel="Aman's photo"
           labGroup="Hero"
         />
+        <p class="hero-note" aria-hidden="true">&larr; hi, that's me</p>
       </div>
     </div>
 
+    {/* 17 Dec 2026 revamp: the sheet is now the hero's second column instead
+        of an absolutely placed box pinned at a fixed 236px, so the hero can
+        shrink on laptops without the sheet landing on the text. */}
+    <div class="hero-side">
+      <SheetCard />
+    </div>
   </div>
 
   <!-- 26 Aug 2026: golden-ratio spiral decor removed (Aman's request) along
@@ -119,11 +126,7 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
   />
 
   {/* 3 Dec 2026 (audit Phase 0): the spreadsheet is now real HTML (SheetCard)
-      instead of the xlscr2.webp screenshot, so it reads on phones and its rows
-      can be edited in one place. */}
-  <div class="hero-side">
-    <SheetCard />
-  </div>
+      instead of the xlscr2.webp screenshot. 17 Dec: moved into .hero-inner. */}
 
 </section>
 
@@ -145,7 +148,9 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
     /* Copy sits lower in the panel. The green still has to fit inside one
        viewport including the sticky top bar, so the bottom padding stays
        tight while the top does the work. */
-    padding-block: 110px 70px;
+    /* 17 Dec 2026 revamp: was 110px 70px; follows the screen now so the
+       whole hero fits one 14" laptop screen. */
+    padding-block: clamp(48px, 5vw, 110px) clamp(40px, 4vw, 70px);
     /* 20 Aug 2026 (queue r3): min-height reverted to a fixed 460px — the
        85vh change (queue r2) was a mistake per Aman; original was right. */
     min-height: 460px;
@@ -192,7 +197,7 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
   .hero-title {
     font-family: var(--font-display);
     font-weight: 400;
-    font-size: clamp(40px, 6vw, 72px);
+    font-size: var(--fs-display);
     line-height: 1.05;
     letter-spacing: -0.03em;
     margin: 0 0 16px;
@@ -216,9 +221,9 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
     font-family: var(--font-body);
     /* 20 Aug 2026 (queue r2): 16px read too small — bumped to 20px, with a
        touch more line-height for comfort at the larger size. */
-    font-size: 20px;
+    font-size: var(--fs-lead);
     line-height: 1.55;
-    color: rgba(244, 239, 224, 0.8);
+    color: rgba(244, 239, 224, 0.86);
     max-width: none;
     margin: 0;
   }
@@ -226,15 +231,20 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
   /* 3 Dec 2026 (audit Phase 0): target-role line and a CTA row brought back,
      so a recruiter knows what Aman wants and has a next step on screen 1. */
   .hero-subtitle {
-    max-width: 34ch;
+    max-width: 40ch;
   }
   .hero-seeking {
     font-family: var(--font-body);
-    font-size: 16px;
+    font-size: 15px;
     line-height: 1.5;
     color: rgba(244, 239, 224, 0.92);
-    margin: 18px 0 0;
+    margin: 14px 0 0;
     max-width: 40ch;
+  }
+  /* 17 Dec 2026 revamp: the sheet's "Looking for" and "Based" rows
+     already say this, so the line goes (desktop and phone). */
+  .hero-seeking {
+    display: none;
   }
   .hero-seeking strong {
     font-weight: 600;
@@ -244,18 +254,18 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
-    margin-top: 22px;
+    margin-top: clamp(16px, 1.5vw, 22px);
   }
   .hero-cta {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
-    padding: 0 18px;
+    min-height: 40px;
+    padding: 0 16px;
     border-radius: 4px;
     border: 1px solid rgba(244, 239, 224, 0.55);
     color: var(--paper-hero-ink);
     font-family: var(--font-body);
-    font-size: 15px;
+    font-size: 14.5px;
     font-weight: 500;
     text-decoration: none;
     transition: background-color 0.15s ease, border-color 0.15s ease;
@@ -286,11 +296,26 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
   /* 19 Aug 2026 (execution round): pulled tight against the subtitle above
      it (change 1) — was a 32px gap between the whole copy block and the
      photo; now a small margin directly on the wrap. */
+  /* 17 Dec 2026: handwritten note beside the photo (desktop only). */
+  .hero-note { display: none; }
+  @media (min-width: 900px) {
+    .hero-photo-wrap { display: flex; align-items: center; gap: clamp(18px, 2vw, 30px); }
+    .hero-note {
+      display: block;
+      margin: 0;
+      font-family: var(--font-hand);
+      font-size: clamp(26px, 1.6vw + 6px, 34px);
+      line-height: 1;
+      white-space: nowrap;
+      color: rgba(244, 239, 224, 0.9);
+      transform: rotate(-5deg);
+    }
+  }
   .hero-photo-wrap {
     position: relative;
     justify-self: start;
-    /* Moved a bit lower in the panel (queue, 20 Aug). */
-    margin-top: 44px;
+    /* Moved a bit lower in the panel (queue, 20 Aug). 17 Dec: scales. */
+    margin-top: clamp(24px, 2.6vw, 44px);
   }
 
   /* 26 Aug 2026 (Aman's request): nudge the photo (+ its tape, since the tape
@@ -301,6 +326,17 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
     .hero-photo-wrap {
       left: 48px;
       top: -22px;
+    }
+    /* 17 Dec 2026 revamp: photo follows the screen (153px at 1280, 206px
+       from ~1720px up). !important beats PaperPhoto's inline width. */
+    .hero-photo-wrap :global(.paper-photo) {
+      width: clamp(150px, 12vw, 206px) !important;
+    }
+    .hero-inner {
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+      align-items: start;
+      gap: clamp(32px, 4vw, 72px);
     }
   }
 
@@ -338,11 +374,9 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
      ran under the sheet at 15%. Pinned in px below the title instead (title
      ends ~186px into the hero; the tape pokes ~40px above the sheet). */
   .hero-side {
-    position: absolute;
-    left: 46%;
-    top: 236px;
-    width: 48%;
+    position: relative;
     z-index: 1;
+    margin-top: clamp(40px, 6vw, 96px);
   }
 
   /* 3 Dec 2026 (audit Phase 0): small laptops (861-1199px). The copy and
@@ -350,15 +384,10 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
      right so the tape never sits on text. */
   @media (min-width: 861px) and (max-width: 1199px) {
     .hero-subtitle {
-      font-size: 18px;
-      max-width: 28ch;
+      max-width: 30ch;
     }
     .hero-seeking {
       max-width: 30ch;
-    }
-    .hero-side {
-      left: 50%;
-      width: 46%;
     }
   }
 
@@ -368,8 +397,8 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
     position: absolute;
     left: -6%;
     bottom: -10%;
-    width: 30%;
-    opacity: 0.5;
+    width: 24%;
+    opacity: 0.45;
     z-index: 0;
     pointer-events: none;
   }

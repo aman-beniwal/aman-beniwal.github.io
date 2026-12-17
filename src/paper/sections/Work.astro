@@ -111,7 +111,7 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
     border-bottom: 1px solid var(--rule);
     /* 20 Aug 2026 (queue r10): standard 80px top space (line → heading), same
        as every other section. */
-    padding-block: 80px 96px;
+    padding-block: var(--space-section) calc(var(--space-section) * 1.15);
   }
 
   /* 20 Aug 2026 (queue r3): neuralnet decor, top-right, subtle and behind the
@@ -124,7 +124,9 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
     top: 2px;
     right: 2px;
     z-index: 0;
-    width: min(37vw, 550px);
+    /* 17 Dec 2026 revamp: was min(37vw, 550px); it ran into the third card
+       once the heading got smaller on laptops. */
+    width: clamp(300px, 26vw, 550px);
     height: auto;
     opacity: 0.4;
     pointer-events: none;
@@ -141,13 +143,13 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
   .work-heading {
     font-family: var(--font-display);
     font-weight: 400;
-    font-size: clamp(44px, 6vw, 72px);
+    font-size: var(--fs-display);
     letter-spacing: -0.03em;
     line-height: 1.05;
     color: var(--ink);
     text-shadow: var(--letterpress-onlight);
     mix-blend-mode: multiply;
-    margin: 0 0 40px;
+    margin: 0 0 var(--space-head);
   }
 
   /* 20 Aug 2026 (queue): three project tiles side by side. Each tile is a
@@ -172,7 +174,7 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
     position: relative;
     display: flex;
     flex-direction: column;
-    min-height: 400px;
+    min-height: 0;
     padding: 26px 24px;
     border-radius: 4px;
     /* 20 Aug 2026 (queue r3): visible (not hidden) so the top tape strip can
@@ -217,7 +219,7 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
   .work-tile-title {
     font-family: var(--font-display);
     font-weight: 400;
-    font-size: clamp(26px, 2.4vw, 34px);
+    font-size: var(--fs-tile);
     line-height: 1.05;
     letter-spacing: -0.02em;
     color: var(--paper-hero-ink);

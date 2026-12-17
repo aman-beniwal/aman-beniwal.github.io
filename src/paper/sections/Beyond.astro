@@ -107,7 +107,7 @@ const slides = onRepeat.slides as { src: string; title: string; subtitle: string
       data-lab-props="fontSize,letterSpacing,color,align,marginBottom,font"
     >
       {/* 20 Aug 2026 (queue r3): capitalised "Work" (item 66). */}
-      Beyond Work
+      Life outside work
     </h2>
   </div>
 
@@ -209,7 +209,7 @@ const slides = onRepeat.slides as { src: string; title: string; subtitle: string
     position: relative;
     border-bottom: 1px solid var(--rule);
     /* 20 Aug 2026 (queue r10): standard 80px top space (line → heading). */
-    padding-block: 80px 96px;
+    padding-block: var(--space-section) calc(var(--space-section) * 1.15);
     overflow: hidden;
   }
 
@@ -261,13 +261,13 @@ const slides = onRepeat.slides as { src: string; title: string; subtitle: string
   .beyond-heading {
     font-family: var(--font-display);
     font-weight: 400;
-    font-size: clamp(44px, 6vw, 72px);
+    font-size: var(--fs-display);
     letter-spacing: -0.03em;
     line-height: 1.05;
     color: var(--ink);
     text-shadow: var(--letterpress-onlight);
     mix-blend-mode: multiply;
-    margin: 0 0 40px;
+    margin: 0 0 var(--space-head);
   }
 
   .beyond-sub {
@@ -279,7 +279,7 @@ const slides = onRepeat.slides as { src: string; title: string; subtitle: string
   }
 
   .beyond-sub-music {
-    margin-top: 96px;
+    margin-top: var(--space-block);
   }
 
   /* ---- Books: category chips + kraft pockets ---- */
@@ -418,7 +418,7 @@ const slides = onRepeat.slides as { src: string; title: string; subtitle: string
   }
   .book-title {
     font-family: var(--font-display);
-    font-size: 17.5px;
+    font-size: 16px;
     line-height: 1.2;
     color: var(--ink);
     text-align: center;
@@ -434,12 +434,12 @@ const slides = onRepeat.slides as { src: string; title: string; subtitle: string
 
   /* ---- Quotes stamp ---- */
   .beyond-quotes {
-    margin-top: 96px;
+    margin-top: var(--space-block);
   }
   .beyond-subhead {
     font-family: var(--font-display);
     font-weight: 400;
-    font-size: clamp(30px, 3.4vw, 40px);
+    font-size: var(--fs-subhead);
     letter-spacing: -0.02em;
     line-height: 1.1;
     color: var(--ink);
@@ -447,7 +447,7 @@ const slides = onRepeat.slides as { src: string; title: string; subtitle: string
     text-wrap: balance;
   }
   .beyond-subhead.beyond-sub-music {
-    margin-top: 96px;
+    margin-top: var(--space-block);
   }
   .stamp {
     max-width: 520px;
@@ -604,6 +604,25 @@ const slides = onRepeat.slides as { src: string; title: string; subtitle: string
     padding-inline: 24px;
     position: relative;
     z-index: 1;
+  }
+
+  @media (min-width: 1100px) {
+    /* 17 Dec 2026: 6 books per row on laptops (quotes and songs stay
+       separate blocks; Aman: they are separate topics). */
+    .book-shelf { grid-template-columns: repeat(6, minmax(0, 1fr)); --g: 28px; row-gap: 36px; }
+  }
+
+  /* 17 Dec 2026 revamp: the heading and gaps shrink on laptops, so the
+     clouds shrink with them; at full size they covered the books line. */
+  @media (max-width: 1700px) {
+    .beyond-sky {
+      --k: 0.88;
+    }
+  }
+  @media (max-width: 1440px) {
+    .beyond-sky {
+      --k: 0.74;
+    }
   }
 
   @media (max-width: 1000px) {

@@ -81,14 +81,35 @@ array at the top. Settled by Aman on 16 Dec; don't redesign it.
   when the section is off screen, and stand still for reduced motion.
 
 **Hero paper.** Still today's brown (`terracotta-fibre-terracotta.webp`,
-renders ~#6a4731). HARD RULE from Aman (17 Dec): the shade must stay the same,
-checked by hex, and nothing may turn it yellowish. Rejected so far: warmer /
-golden / rust versions, a vibrance boost (pale fibres went yellowish), light
-across the sheet (brighter brown reads as tan/yellow), and a grain-only tweak
-(too small to see). Options shown 17 Dec, all hue-locked per pixel, waiting on
-his pick: 1 fibres catch the light (same hex), 2 deeper colour (#6d452d),
-3 both, 4 both stronger (#6f4429). Script: `ai-projects-revamp/site-audit/
-brown-options.py`; image `site-audit/shots/hero-brown-options-v4-2026-12-17.jpg`.
+renders ~#6a4731). HARD RULE from Aman (17 Dec): don't change the shade without
+showing him hex before/after; nothing may turn it yellowish or textured. Rejected:
+warmer/golden/rust, vibrance boost, light across the sheet, fibre relief
+textures, grain-only tweak. Key finding (Meli comparison, 17 Dec): a brown looks
+rich by being DEEP and rosy (Meli #513a31: lightness 37, hue 42), not by more
+colour; ours is mid-tone and orange (43, hue 52), so adding colour or light makes
+it tan/yellow. Shown: halfway #5e4033 and Meli's #513a31 on our paper; on 17 Dec
+Aman said "let it be as it is", so today's brown stays. Full write-up: `ai-projects-revamp/site-audit/meli-deep-dive-2026-12-17.md`.
+
+## Laptop-size revamp (17 Dec 2026, branch `site-revamp`, not live yet)
+
+Aman found the site too big on a 14" laptop. Sizes now come from fluid tokens
+in `src/paper/tokens.css` (`--fs-display`, `--fs-body`, `--space-section`...):
+smaller at 1280-1512, close to the old sizes at 1920. Use these tokens, not
+fixed px, for new text. The hero card sits beside the hero text, the hero's
+"Looking for" line is gone (the card says it), About and Beyond headings are
+"A little about me" / "Life outside work". From 1360px the skills tree sits
+left with the detail card on its right (Skills.astro); below that it stacks.
+Aman REJECTED (don't bring back): facts strip under the hero, italic margin
+notes, vertical side tabs, big name wordmark in Contact, closed-by-default
+skills card, hiding the Tools block, renaming "AI Projects" or "Contact".
+His goal was shorter, more spacious, more premium; not Meli gimmicks. Brown
+stays today's; the deeper "halfway"/"cocoa" files are parked in
+`ai-projects-revamp/site-audit/brown-options/`. Handwriting: Aman picked Reenie Beanie (17 Dec) for two small notes, the
+hero "hi, that's me" by the photo (desktop only) and the skills hint;
+backups he liked: Nothing You Could Do, Homemade Apple (`--font-hand` in
+tokens.css). Loaded from Google Fonts for now: self-host before going live.
+Life outside work: quotes and songs stay separate blocks (Aman: separate
+topics); only the books went to 6 per row on laptops.
 
 ## Conventions / gotchas
 
