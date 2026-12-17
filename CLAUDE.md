@@ -80,6 +80,21 @@ array at the top. Settled by Aman on 16 Dec; don't redesign it.
 **Hero paper.** Aman looked at warmer and brighter versions of the hero brown
 on 16 Dec and chose to keep it exactly as it is. Don't change it unasked.
 
+## Review mode (on-page comments, Dec 2026)
+
+In `npm run dev` only, every page has a **Review** button (bottom right). Aman
+turns it on, highlights text or clicks a block, tags it (Words / Placement /
+Cut / Idea) and writes a short note. Notes save to
+`ai-projects-revamp/review-notes.json` (gitignored). Code: `plugins/review-mode.mjs`
+(save point + injects the script, dev only) and `plugins/review-client.js` (the UI).
+Not in the built site (checked: `dist/` has none of it).
+
+When Aman says **"go"**: read the JSON, handle every `open` note (use `quote`,
+`target`, `section`, `page` to find the source; `answer` holds his reply to an
+earlier question), then set each note's `status` to `done` with a few-word `reply`,
+or to `question` with a one-line question. The page picks replies up within a
+few seconds. Don't delete notes; Aman deletes his own.
+
 ## Conventions / gotchas
 
 - **Deploy:** commit + push to `main` only when asked; it goes live.

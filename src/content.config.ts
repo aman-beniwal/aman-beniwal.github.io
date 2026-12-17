@@ -32,6 +32,12 @@ const projects = defineCollection({
     problem: z.string().optional(), // tile + quick-read line (max ~18 words)
     built: z.string().optional(), // tile + quick-read line (max ~18 words)
     proof: z.array(z.string()).optional(), // 1-2 short proof items
+    // 17 Dec 2026 (Aman's review): Quick read as short bullets. When set,
+    // these replace the one-line problem/built in the Quick read box (the
+    // one-liners still feed the homepage tile).
+    problemPoints: z.array(z.string()).optional(),
+    builtPoints: z.array(z.string()).optional(),
+    techPoints: z.array(z.string()).optional(),
     versions: z.number().optional(),
     span: z.string().optional(), // e.g. 'Jun 2026 to now'
     links: z
