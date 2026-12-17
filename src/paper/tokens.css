@@ -114,9 +114,9 @@
   --font-body: 'Satoshi', 'Inter', system-ui, sans-serif;
   --font-mono: var(--font-body);
 
-  --font-display-options: 'Sorts Mill Goudy, New York Extra Large, New York, Playfair Display, Baskervville, Advercase, Satoshi, Euclid Circular B, SF Pro Display';
-  --font-body-options: 'Satoshi, Satoshi Static, Inter, Manrope Variable, New York, SF Pro Display, SF Pro Text';
-  --font-mono-options: 'Courier Prime, SF Mono, Special Elite, JetBrains Mono';
+  --font-display-options: 'Sorts Mill Goudy, Playfair Display, Baskervville, Advercase, Satoshi, Euclid Circular B';
+  --font-body-options: 'Satoshi, Satoshi Static, Inter, Manrope Variable';
+  --font-mono-options: 'Courier Prime, Special Elite, JetBrains Mono';
 
   /* 0–1 strength of the paper-grain overlay. Texture itself is irregular
      fractal noise (--grain-texture below), never a repeating dot lattice —
@@ -180,7 +180,10 @@
   /* 20 Aug 2026 (queue): terracotta tokens for hero background, kept
      separate from --paper-hero-* so Contact keeps the green. */
   --paper-terracotta-bg: url('/paper/backgrounds/terracotta-fibre-terracotta.webp');
-  --paper-terracotta-tint: #8a4a30;
+  /* 16 Dec 2026: was #8a4a30, a brighter orange than the paper itself
+     (renders ~#69452f), so the hero flashed orange and then darkened when
+     the texture arrived. Now the flat colour matches the paper. */
+  --paper-terracotta-tint: #69452f;
   --paper-alt-tint: #ece7d6;
   --paper-card: #fffdf8;
   --paper-line: rgba(74, 53, 39, 0.16);

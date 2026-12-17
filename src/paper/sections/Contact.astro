@@ -5,6 +5,7 @@
 <section
   id="contact"
   class="paper-contact"
+  data-defer-bg
   data-lab-id="contact"
   data-lab-kind="flow"
   data-lab-label="Contact section"
@@ -23,11 +24,11 @@
       Contact
     </h2>
 
-    {/* 3 Dec 2026 (audit Phase 0): a plain ask, so the page ends with a
-        reason to write. No reply-time promise. */}
+    {/* 16 Dec 2026: casual and open to anyone, not only recruiters (Aman).
+        The role ask already sits in the hero. No reply-time promise. */}
     <p class="contact-ask">
-      I am looking for Chief of Staff and AI strategy roles. If you are hiring, or want to
-      swap notes on AI at work, do write to me.
+      Always happy to connect. If something here interests you, or you just want to say hi,
+      drop me a message.
     </p>
 
     <div class="contact-lines">
@@ -82,6 +83,10 @@
     padding-block: 110px;
     color: var(--paper-hero-ink);
     position: relative;
+  }
+  /* 16 Dec 2026: texture waits until Contact is near the screen. */
+  .paper-contact[data-defer-bg]:not(.bg-ready) {
+    background-image: none;
   }
 
   .paper-contact::after {

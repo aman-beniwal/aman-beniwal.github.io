@@ -150,7 +150,7 @@ const slides = onRepeat.slides as { src: string; title: string; subtitle: string
   <div class="beyond-inner beyond-quotes">
     <h3 class="beyond-subhead">Quotes I read in 2026 that had a profound impact on me.</h3>
 
-    <div class="stamp" data-stamp>
+    <div class="stamp" data-stamp data-defer-bg>
       <div class="stamp-shadow">
         <div class:list={['stamp-sheet', { lt: quotes[0].lt }]}>
           <div class="stamp-papers">
@@ -494,6 +494,12 @@ const slides = onRepeat.slides as { src: string; title: string; subtitle: string
   }
   .stamp-papers i.on {
     opacity: 1;
+  }
+  /* 16 Dec 2026: the other four papers (~780 KB) load only once the stamp is
+     near the screen (index.astro adds .bg-ready). The first paper is the hero
+     terracotta, already in the cache. */
+  .stamp[data-defer-bg]:not(.bg-ready) .stamp-papers i:not(:first-child) {
+    background-image: none !important;
   }
   .stamp-frame {
     position: relative;

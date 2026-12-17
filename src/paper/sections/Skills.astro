@@ -214,7 +214,7 @@ const data = JSON.stringify({ base: baseSlash, bunches, map: META.map });
     if ('IntersectionObserver' in window) {
       const io = new IntersectionObserver((es) => {
         if (es.some((e) => e.isIntersecting)) { loadLayers(); io.disconnect(); }
-      }, { rootMargin: '400px' });
+      }, { rootMargin: '1000px' });
       io.observe(tree);
     } else loadLayers();
 
@@ -309,7 +309,9 @@ const data = JSON.stringify({ base: baseSlash, bunches, map: META.map });
       return s + '</span>';
     };
     function pick(b: string | null, quiet = false) {
-      loadLayers();
+      // 16 Dec 2026: the quiet first pick ran on page load and pulled all
+      // ten layers (~730 KB) at once; now the observer above loads them.
+      if (!quiet) loadLayers();
       sel = b;
       ORDER.forEach((k) => layers[k].classList.toggle('on', k === sel));
       root.querySelectorAll<HTMLElement>('.st-name').forEach((n) => {

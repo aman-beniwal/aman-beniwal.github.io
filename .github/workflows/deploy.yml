@@ -5,6 +5,12 @@ on:
     branches: [main]
   # Allows manually triggering a deploy from the Actions tab.
   workflow_dispatch:
+  # 17 Dec 2026: rebuild on the 1st and 15th (08:00 IST) so the Spotify On
+  # Repeat songs stay fresh (Aman: fortnightly is enough). Uses no AI, only a
+  # few free GitHub minutes. GitHub pauses scheduled runs after 60 days with
+  # no commits; any push or a manual run wakes it up again.
+  schedule:
+    - cron: '30 2 1,15 * *'
 
 permissions:
   contents: read
@@ -31,6 +37,10 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      # Fail-soft: if Spotify can't be read, the last saved list is used.
+      - name: Refresh Spotify On Repeat songs
+        run: node scripts/update-on-repeat.mjs
 
       - name: Build
         run: npm run build

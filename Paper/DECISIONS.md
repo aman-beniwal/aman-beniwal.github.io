@@ -752,3 +752,26 @@ position. Verified centred + inside frame + 0 overflow at 393; desktop unchanged
 - Hero brown: Aman tried warmer and brighter versions and kept the
   original.
 
+
+## 16 Dec 2026 (evening): load speed, clean-up, small copy changes
+
+- Load: hero paper preloaded and requested first; its flat fallback colour now
+  matches the paper (was a brighter orange, so the hero flashed then darkened);
+  headshot cut to 480px (70 KB to 11 KB); heading font preloaded (no visible
+  swap); songs, tree highlight layers, quote papers and the Contact green load
+  only when near the screen. First load ~2.4 MB to ~0.6 MB.
+- Deleted the Apple fonts (never used on the live site) and the old tape PNGs
+  (WebP copies are used). Euclid Circular B kept.
+- No rule between Experience and the generalist tree: one continuous section.
+- Experience and volunteering show how long each role lasted, e.g. "(1.5 years
+  · Jun 2022 - Nov 2023)", plus a company total when there are several roles.
+- Contact line, casual and open to anyone: "I am always happy to meet new
+  people. If you want to talk about something, work or otherwise, feel free to
+  drop me a message."
+- Spotify songs refresh on every deploy and on the 1st and 15th of each month (scripts/update-on-repeat.mjs). Daily was too often (Aman, 17 Dec).
+
+## 17 Dec 2026
+- Hero brown: unchanged for now. Aman rejected a livelier version (yellowish), light across the sheet (shade looked changed), bigger colour changes and a grain-only tweak. Four hue-locked options shown; waiting on his pick.
+- Contact line: "Always happy to connect. If something here interests you, or you just want to say hi, drop me a message." (Aman's pick)
+- Project pages: the role-seeking line at the end was removed (Aman).
+- Songs refresh on the 1st and 15th, not daily.

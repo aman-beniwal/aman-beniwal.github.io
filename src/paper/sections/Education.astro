@@ -126,6 +126,36 @@ const volunteering: Entry[] = [
     ],
   },
 ];
+
+// 16 Dec 2026: show how long each role lasted next to its dates, so a
+// recruiter doesn't have to work it out (Aman). Counted from the period
+// string, both months inclusive: under a year in months, otherwise years
+// rounded to the nearest half ("1.5 years").
+const MON = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+const mi = (m: string) => MON.indexOf(m.slice(0, 3).toLowerCase());
+function months(period: string): number | null {
+  const one = period.match(/^([A-Za-z]{3,})\s+(\d{4})$/);
+  if (one) return 1;
+  const r = period.match(/^([A-Za-z]{3,})(?:\s+(\d{4}))?\s*-\s*([A-Za-z]{3,})\s+(\d{4})$/);
+  if (!r) return null;
+  const ey = +r[4], sy = r[2] ? +r[2] : ey;
+  return (ey - sy) * 12 + (mi(r[3]) - mi(r[1])) + 1;
+}
+function say(n: number): string {
+  if (n < 12) return `${n} ${n === 1 ? 'month' : 'months'}`;
+  const y = Math.round((n / 12) * 2) / 2;
+  return `${y} ${y === 1 ? 'year' : 'years'}`;
+}
+const span = (period: string) => { const n = months(period); return n ? `${say(n)} · ${period}` : period; };
+// Whole time at a company with more than one role (first start to last end).
+function orgSpan(e: Entry): string | null {
+  if (e.roles.length < 2) return null;
+  const last = e.roles[0].period.split('-').pop()!.trim();
+  const first = e.roles[e.roles.length - 1].period.split('-')[0].trim();
+  const n = months(`${first} - ${last}`);
+  return n ? say(n) : null;
+}
+
 ---
 
 <section
@@ -169,11 +199,11 @@ const volunteering: Entry[] = [
                 <img src={`${logoBase}${item.logo}`} alt={`${item.org} logo`} loading="lazy" />
               </div>
               <div class="cv-text">
-                <p class="cv-org">{item.org}</p>
+                <p class="cv-org">{item.org}{orgSpan(item) && <span class="cv-org-span"> · {orgSpan(item)}</span>}</p>
                 {item.roles.map((r) => (
                   <>
                     <p class="cv-role">
-                      {r.title} <span class="cv-period">({r.period})</span>
+                      {r.title} <span class="cv-period">({span(r.period)})</span>
                     </p>
                     {r.points && (
                       <ul class="cv-points">
@@ -254,7 +284,7 @@ const volunteering: Entry[] = [
                 {item.roles.map((r) => (
                   <>
                     <p class="cv-role">
-                      {r.title} <span class="cv-period">({r.period})</span>
+                      {r.title} <span class="cv-period">({span(r.period)})</span>
                     </p>
                     {r.points && (
                       <ul class="cv-points">
@@ -277,12 +307,14 @@ const volunteering: Entry[] = [
 
 <style>
   .paper-education {
-    border-bottom: 1px solid var(--rule);
+    /* 16 Dec 2026: no rule under Experience. The generalist tree that follows
+       is the same story (Aman), so the two run on as one section. Bottom
+       space trimmed so the gap doesn't read as a break either. */
     /* 27 Aug 2026: top space trimmed 80px → 40px when the heading/rule came
        out — read as too close (Aman). Bumped back up to 56px; combined with
        About's bottom padding this is the gap between About's last paragraph
        and the Experience heading. */
-    padding-block: 56px 96px;
+    padding-block: 56px 24px;
     position: relative;
   }
 
@@ -360,6 +392,13 @@ const volunteering: Entry[] = [
 
   /* 20 Aug 2026 (queue r2): role is now the dominant colour, period is the
      soft/bracketed one — this was backwards before. */
+  .cv-org-span {
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: 14px;
+    color: var(--ink-soft);
+  }
+
   .cv-role {
     font-family: var(--font-body);
     font-weight: 600;
@@ -370,7 +409,10 @@ const volunteering: Entry[] = [
 
   .cv-period {
     font-family: var(--font-mono);
-    font-size: 12.5px;
+    /* 16 Dec 2026: 12.5 -> 13px (13px minimum, audit F5); kept on one
+       line so "(1.5 years · ...)" never splits across lines on phones. */
+    font-size: 13px;
+    white-space: nowrap;
     color: var(--ink-soft);
   }
 
@@ -418,7 +460,7 @@ const volunteering: Entry[] = [
      comfortable on a phone. */
   @media (max-width: 767px) {
     .paper-education {
-      padding-block: 32px 72px;
+      padding-block: 32px 16px;
     }
     .education-inner {
       padding-inline: 20px;
@@ -433,7 +475,7 @@ const volunteering: Entry[] = [
      less top/bottom air. */
   @media (max-width: 480px) {
     .paper-education {
-      padding-block: 20px 56px;
+      padding-block: 20px 8px;
     }
     .cv-entry {
       gap: 12px;

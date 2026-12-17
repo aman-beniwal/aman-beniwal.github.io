@@ -10,6 +10,9 @@
  */
 import '../paper/tokens.css';
 import GoogleAnalytics from '../components/GoogleAnalytics.astro';
+// 16 Dec 2026: same hashed file tokens.css pulls in, so a preload can fetch
+// the heading font early (no visible font swap on the hero title).
+import goudyWoff2 from '@fontsource/sorts-mill-goudy/files/sorts-mill-goudy-latin-400-normal.woff2?url';
 
 // 24 Aug 2026 (mobile queue r2): PencilFrame (an absolutely-positioned overlay
 // frame) retired. On iOS Safari its right rule decoupled from the content and
@@ -65,6 +68,12 @@ const desc =
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {/* 16 Dec 2026: the hero paper used to be found only after the CSS
+        arrived, then queued behind ~40 lower images; on slow 4G it painted
+        in at ~6-8 s. Ask for it first, at high priority. */}
+    <link rel="preload" as="image" href="/paper/backgrounds/terracotta-fibre-terracotta.webp" fetchpriority="high" />
+    <link rel="preload" as="font" type="font/woff2" href={goudyWoff2} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/satoshi/Satoshi-Variable.woff2" crossorigin />
   </head>
   <body>
     <!-- 24 Aug 2026 (mobile queue r2): the page frame is now a real border on
@@ -249,6 +258,20 @@ const desc =
         requestAnimationFrame(raf);
       }
       if (lenis || useCursor) requestAnimationFrame(raf);
+    </script>
+
+    <!-- 16 Dec 2026: paper textures far down the page (quote stamp papers,
+         Contact green) wait until their section is near the screen, so they
+         don't compete with the hero on first load. See [data-defer-bg] CSS. -->
+    <script>
+      const deferred = document.querySelectorAll('[data-defer-bg]');
+      const ready = (el) => el.classList.add('bg-ready');
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((es) => {
+          es.forEach((e) => { if (e.isIntersecting) { ready(e.target); io.unobserve(e.target); } });
+        }, { rootMargin: '900px 0px' });
+        deferred.forEach((el) => io.observe(el));
+      } else deferred.forEach(ready);
     </script>
 
     <!-- Editor mount point — Track B attaches here. -->

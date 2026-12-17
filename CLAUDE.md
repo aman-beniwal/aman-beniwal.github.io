@@ -72,15 +72,31 @@ array at the top. Settled by Aman on 16 Dec; don't redesign it.
   hourglass, watch, balloon, anchor, train. Aman rejected a key and two
   others; don't bring them back. The stamp moves on every 7 seconds and has
   working arrows.
-- **Music.** Coverflow from Spotify On Repeat, unchanged.
+- **Music.** Coverflow from Spotify On Repeat. Since 16 Dec it refreshes itself:
+  `scripts/update-on-repeat.mjs` runs in `deploy.yml` before every build, and the
+  workflow also runs on the 1st and 15th of each month (08:00 IST). No API key (reads Spotify's public embed
+  page + oEmbed); if Spotify fails it keeps the last list in `src/data/on-repeat.json`.
 - **Clouds.** `sky` array: engraved cloud groups `sky-g1..3.webp`, tinted in
   different blues, some flipped. They drift left to right on a loop, pause
   when the section is off screen, and stand still for reduced motion.
 
-**Hero paper.** Aman looked at warmer and brighter versions of the hero brown
-on 16 Dec and chose to keep it exactly as it is. Don't change it unasked.
+**Hero paper.** Still today's brown (`terracotta-fibre-terracotta.webp`,
+renders ~#6a4731). HARD RULE from Aman (17 Dec): the shade must stay the same,
+checked by hex, and nothing may turn it yellowish. Rejected so far: warmer /
+golden / rust versions, a vibrance boost (pale fibres went yellowish), light
+across the sheet (brighter brown reads as tan/yellow), and a grain-only tweak
+(too small to see). Options shown 17 Dec, all hue-locked per pixel, waiting on
+his pick: 1 fibres catch the light (same hex), 2 deeper colour (#6d452d),
+3 both, 4 both stronger (#6f4429). Script: `ai-projects-revamp/site-audit/
+brown-options.py`; image `site-audit/shots/hero-brown-options-v4-2026-12-17.jpg`.
 
 ## Conventions / gotchas
+
+- **Load speed (16 Dec).** The hero paper is preloaded in `index.astro` <head>;
+  `--paper-terracotta-tint` must match the paper's real colour (no flash). Far-down
+  textures use `data-defer-bg` (a small script adds `.bg-ready` near the screen;
+  see Contact and the quote stamp). Below-the-fold `<img>` get `loading="lazy"`.
+  First load went from ~2.4 MB / 45 files to ~0.6 MB / 22 files.
 
 - **Deploy:** commit + push to `main` only when asked; it goes live.
 - **Verify** desktop changes at 1280px and mobile at 375px (not the ~800px

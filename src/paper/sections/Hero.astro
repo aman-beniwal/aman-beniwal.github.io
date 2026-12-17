@@ -88,7 +88,7 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
            removed. -->
       <div class="hero-photo-wrap">
         <PaperPhoto
-          src={`${baseSlash}paper/photos/aman-headshot.webp`}
+          src={`${baseSlash}paper/photos/aman-headshot-480.webp`}
           alt="Aman Beniwal"
           width="206px"
           size="small"
@@ -114,6 +114,8 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
     src={`${baseSlash}paper/decor/circle-meet-cream.webp`}
     alt=""
     aria-hidden="true"
+    fetchpriority="low"
+    decoding="async"
   />
 
   {/* 3 Dec 2026 (audit Phase 0): the spreadsheet is now real HTML (SheetCard)
