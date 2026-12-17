@@ -1,65 +1,44 @@
 ---
-title: 'Job Application System | A Controlled Resume Engine'
+title: 'My resume tailoring tool'
+label: 'Job Application System'
 emoji: '📄'
-summary: 'A system that turns a job description into a tailored, truthful one-page resume and an honest fit score, built only from facts I have approved.'
-bullets:
-  - 'Builds every resume fresh from a verified master profile, so old resumes never contaminate a new one and nothing gets fabricated.'
-  - 'Scores fit honestly and skips weak matches, then builds a checked one-page PDF with one AI call plus a script. The redesign cut the cost per resume from millions of tokens to about 25,000.'
-tags: ['AI', 'Automation', 'Systems']
+summary: 'Paste a job description and get a tailored one-page resume, an honest fit score and a tracker row. The rebuild cut the cost of one resume from millions of tokens to about 25,000.'
+tier: 'card'
+badges: ['Private']
+problem: 'A generic resume makes recruiters guess. An AI rewrite can quietly change numbers or scope.'
+built: 'One AI call plus a script builds a checked one-page resume and fit score from facts I approved.'
+problemPoints:
+  - 'A generic resume makes the reader work out why I fit.'
+  - 'An AI rewrite is quick, but it can drift: a bigger scope, a rounder number.'
+builtPoints:
+  - 'Paste a job description and get a one-page resume, a fit score out of 100 and a tracker row.'
+  - '<b>An honest verdict:</b> it says Apply, Stretch or Skip, names the biggest risk, and builds nothing under 45.'
+  - '<b>No invented facts:</b> a script checks every number against a list of facts I approved myself.'
+  - '<b>Cheap:</b> one AI call of about 25,000 tokens and 51 seconds, down from 3 to 9 million tokens.'
+techPoints:
+  - 'The AI only chooses lines. A script builds the page and fails it if it does not fit on one page.'
+versions: 2
+span: 'Jun 2026 to now'
+tags: ['AI', 'Automation', 'Cost']
 status: 'ongoing'
-order: 5
-date: 2025-08-20
+order: 7
+date: 2026-06-23
+updated: 2026-12-17
+hasTileArt: true
+bullets: ['v2 (9 Nov 2026): one call, about 25k tokens, 51 seconds', 'Skips roles that fit under 45 out of 100']
 ---
 
-> A controlled decision and document-production system for serious applications. Given a verified evidence base and a job description, it decides what should lead, what should be cut, and where human judgement has to stay in the loop.
+## How it evolved
 
-<p class="proj-flow-label">Workflow</p>
+- **Jun to Oct 2026:** an agent loop with 47 rules and over 100 steps per resume. It still gave 5 of 6 identical bullets for two very different roles.
+- **Nov 2026:** rebuilt as one AI call and a script. I approved the base lines once and removed most of the rules.
 
-```mermaid
-flowchart TB
-  A[JD or tracker row] --> B[Extract role, must-haves,<br/>application method]
-  B --> C[Fit score and honest-no gate]
-  C --> D[Select correct role lens]
-  D --> E[Map verified evidence<br/>to role requirements]
-  E --> F[One AI call writes<br/>a small plan]
-  F --> G[Fresh one-page build<br/>from master profile]
-  G --> H[Lint + source checks<br/>+ PDF page review]
-  H --> I[Optional research, outreach,<br/>strategy, proof-of-work ideas]
-  I --> J[Tracker record and<br/>portfolio learning]
-```
+## Results
 
-## ⚡ The gist
+<ul class="proj-stats"><li><b>~1/100</b><span>of the old token cost per resume</span></li><li><b>27</b><span>roles tracked</span></li><li><b>20</b><span>applications sent</span></li></ul>
 
-- What it is: an operating system for job applications. It treats an application as a controlled selection problem, not a writing task.
-- What I built: a pipeline that triages the opportunity, reframes verified experience for the specific role, and builds a tailored one-page resume that I review before anything is sent.
-- The hard part: making it personal enough that a recruiter sees the fit, while controlled enough that it never becomes a keyword-stuffed, near-cloned, AI-written resume.
+## Still open
 
-## 🔍 The detail
-
-### The problem
-
-- A generic resume asks a recruiter to infer relevance. An unconstrained AI rewrite creates the opposite risk: it can sound tailored while quietly changing scope, metrics, ownership, or the real story of my experience.
-- The answer is not one giant prompt. It is a set of explicit gates and decision rights that hold the line where an AI can do reputational damage.
-
-### The operating model
-
-- **Verified master profile** — the facts, dates, metrics, and work examples. It keeps the evidence base stable, so old resumes are never allowed to contaminate a new application.
-- **Role lenses** — what should lead for a specific role family, so the same truthful background can be reframed without becoming inconsistent.
-- **Build first, review after.** An earlier version made me approve three summary drafts before building anything. It was slow, so I removed it: the system now builds, and I review only the lines that changed before anything is sent.
-- **Fewer rules, not more.** The first version grew to 47 hard rules and an agent loop that used 3 to 9 million tokens per resume. I cut it to one AI call plus a script: about 25,000 tokens and under a minute per resume.
-- **Deterministic builder and QA** — one-page DOCX/PDF output with source tracing, a content lint, and a visual page check, so every result is readable, ATS-safe, traceable, and genuinely one page.
-- **Tracker and dependency engine** — what to research, produce, and learn from each application, so the system does not do expensive work by default but still keeps a record that improves over time.
-
-### The rules that matter most
-
-- Never fabricate; build fresh from the master profile.
-- Stop weak-fit applications at the honest-no threshold unless I override.
-- Mirror job-description language only when it means the same real work.
-- Review every changed line before anything is sent.
-- Do not distort formatting to force a one-page result.
-- Draft outreach, but never send it.
-
-### What it adds up to
-
-- The workflow turns an application from a one-off writing task into a repeatable operating process: triage the opportunity, surface the genuine objection, decide the research depth, build the tailored one-page resume, and preserve the result and outcome in one place.
-- The lesson I took from it: the complex version looked rigorous, but it cost more and helped less. The simple version is cheaper, faster, and easier to trust.
+- I did not record outcomes, so I claim no interviews from it.
+- The new cost comes from one fresh run plus small tests.
+- The real bottleneck is finding roles and filling in job portals, not the resume.

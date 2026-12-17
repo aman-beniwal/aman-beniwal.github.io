@@ -1,53 +1,78 @@
 ---
-title: 'LinkedIn Agent | A Supervised Feed Assistant'
+title: 'My LinkedIn filter'
+label: 'LinkedIn Agent'
 emoji: '🔎'
-summary: 'A supervised, read-only assistant that reads my LinkedIn feed, ranks it against my interests and job search, and hands me a short digest of what is actually worth opening.'
-bullets:
-  - 'Works inside my own signed-in Chrome, read-only: it collects and ranks, but never likes, comments, connects, or visits profiles.'
-  - 'Triages the feed against a rubric (hiring, genuine insight, people I follow, noise) into a short "worth opening" queue. Every final call stays mine.'
-tags: ['AI', 'Automation', 'Research']
+summary: 'A read-only helper that reads my own LinkedIn feed in my own browser and turns it into one short page of roles, deadlines and a few posts worth a look.'
+tier: 'featured'
+badges: ['Private']
+problem: 'Good hiring posts show once and vanish, so I scrolled LinkedIn 30 to 40 minutes a day.'
+built: 'A read-only helper in my own Chrome that reads my feed and gives me one short decision page.'
+problemPoints:
+  - 'Hiring posts show up once and then vanish from the feed.'
+  - 'So I scrolled the whole feed every day, about 30 to 40 minutes by my own guess, mostly through noise.'
+builtPoints:
+  - 'One click reads about 50 posts and gives me one page: roles to decide on, deadlines, themes and a few posts worth a comment.'
+  - '<b>Read-only, in my own browser:</b> it only scrolls and reads. It never clicks, likes, comments or opens a profile.'
+  - '<b>Checked against the real post:</b> code compares every saved post with its public page for author, text and link.'
+  - '<b>Limits live in code:</b> fit rules and search limits are written in code, so an agent cannot quietly ignore them.'
+  - 'It remembers what it showed me, so tomorrow has only new posts.'
+techPoints:
+  - 'A private Chrome extension saves the posts. Checking and judging happen later, on the saved files.'
+versions: 3
+span: 'Jul 2026 to now'
+tags: ['AI', 'Automation', 'Safety']
 status: 'ongoing'
-order: 4
-date: 2025-08-01
+order: 3
+date: 2026-07-13
+updated: 2026-12-17
+hasTileArt: true
+bullets:
+  - 'Works inside my own Chrome, read-only: it never clicks, likes, comments or opens a profile.'
+  - 'Every post is checked against the public page, and the safety limits live in code, not in a note.'
+tileLine: 'One click turns my LinkedIn feed into one short page of roles, deadlines and posts worth reading.'
+tilePoints:
+  - 'Read-only, in my own browser: it never clicks or posts'
+  - 'Every post is checked against its public page'
+  - 'Shows only what is new since last time'
+tileStats:
+  - ['~1,200', 'posts judged']
+  - ['282 of 298', 'matched the public post']
 ---
 
-> A read-only research assistant for a high-noise professional feed. It collects what is visible in my own browser, ranks it against my interests and job search, and gives me a short digest of what is actually worth opening.
+## How it works
 
-<p class="proj-flow-label">Workflow</p>
+<ol class="proj-flow">
+<li><b>Start</b>I click once in my own Chrome</li>
+<li><b>Read</b>The extension saves about 50 posts</li>
+<li><b>Check</b>Code compares each post with its public page</li>
+<li class="ai"><b>Judge</b>Claude labels each post: job, idea, personal or junk</li>
+<li><b>Filter</b>Code removes poor fits by my city and years rules</li>
+<li><b>Page</b>One short decision page</li>
+</ol>
+<p class="proj-flow-key"><i></i>Steps done by AI. The rest is plain code.</p>
 
-```mermaid
-flowchart TB
-  A[You trigger a visible<br/>Chrome session] --> B[Read-only capture<br/>feed and selected searches]
-  B --> C[Save raw capture first]
-  C --> D[Integrity checks<br/>deduplicate + validate links]
-  D --> E[Rubric-based triage<br/>hiring, insight, people, noise]
-  E --> F[Short HTML digest<br/>with why it matters]
-  F --> G[I decide what to read,<br/>apply to, or engage with]
-```
+- I start every run by hand. Nothing runs on a server.
+- It reads slowly and stops at any login or check page.
+- It still touches LinkedIn's rules on bots, even read-only. I kept it as small and careful as I could.
 
-## ⚡ The gist
+## How it evolved
 
-- What it is: an attention filter for LinkedIn. Hiring signals, useful thinking, recycled AI content, ads, and social noise all arrive in the same feed — this pulls out the small share that is actually worth my time.
-- What I built: a supervised, read-only workflow that captures what is on screen in my signed-in browser, ranks it against my interests and job search, and produces a short digest of what to open.
-- The hard part: keeping it genuinely bounded. The right design here is not a bot that does everything — it is a reliable filter that stops before taking any action that should stay a human decision.
+- **Jul 2026:** Claude drove my browser and sorted posts into cards. Early checks found 3 of 5 authors wrong.
+- **Sep 2026:** added search and a sortable table. Fit rules moved into code after four AI judges answered one question four ways.
+- **Oct 2026:** LinkedIn paused search on my account after the agent retried on its own. I wrote hard limits into code.
+- **Nov 2026:** moved the reader into a private extension. An audit then found errors my tests had missed, so I rebuilt it and now test on real posts.
+- **Nov 2026:** the digest became one decision page, built to be read in about five minutes.
 
-## 🔍 The detail
+## Results
 
-### The problem
+<ul class="proj-stats"><li><b>~1,200</b><span>posts read and judged</span></li><li><b>282 of 298</b><span>saved posts matched the public page</span></li><li><b>8 min</b><span>average to save 50 posts, down from about 20 a run</span></li></ul>
 
-- LinkedIn is useful, but the return on manual scrolling is poor. The genuinely valuable posts are buried in a feed built to keep me scrolling, not to surface what matters to my search.
-- I did not want an autonomous agent acting on my behalf. Liking, commenting, connecting, or applying are consequential — those judgements should stay with me.
+## Still open
 
-### How I built it
+- I have not measured the minutes it saves me, or any role that came from it.
+- The newest page has not had a full live day yet.
+- Search has barely run since the pause, so its limits are mostly untested.
 
-- Supervised and visible. The system works in my own signed-in Chrome session, with me starting the run and able to watch it happen. Nothing runs unattended in the background.
-- Read-only by design. It does not like, comment, connect, or visit profiles. It collects, analyses, and stops.
-- Save-first capture. Raw content is written to disk before anything is judged, so a refresh or interruption never destroys a research pass.
-- Rubric-based triage. Posts are scored against a clear rubric — hiring signals, genuine insight, people I deliberately follow, and noise — rather than by engagement.
-- A challenge stop condition. If the platform presents a checkpoint or challenge, the system stops instead of trying to work around it.
+## Try it
 
-### What it adds up to
-
-- Instead of treating every post as equally worth attention, the workflow produces a small review queue: roles worth applying to, ideas worth reading, and posts from people I chose to follow.
-- The project has a supervised feed lane and a complementary content-search lane. It is designed for human-triggered use, not unattended scraping or autonomous engagement.
-- It is a clear example of where the right AI design is deliberately limited: automate the collection, triage, and synthesis; leave the consequential human actions with the human.
+It is private, because its files hold other people's posts. I plan a clean kit later with made-up sample posts.

@@ -2,6 +2,7 @@
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import labDevServer from './plugins/lab-dev-server.mjs';
+import reviewMode from './plugins/review-mode.mjs';
 
 // https://astro.build/config
 //
@@ -26,6 +27,8 @@ export default defineConfig({
   redirects: {
     '/lab': '/',
   },
+  // Dev-only comment layer for reviewing pages (inert in build). See plugins/review-mode.mjs.
+  integrations: [reviewMode()],
   vite: {
     plugins: [tailwindcss(), labDevServer()],
   },

@@ -21,6 +21,39 @@ const projects = defineCollection({
     // 1 Sep 2026: false = no tile art yet (renders a paper placeholder slot in
     // the AI Projects grid). Omit / true once a paper/objects/<id>.webp exists.
     hasTileArt: z.boolean().optional(),
+
+    // 24 Nov 2026 (AI Projects revamp): optional fields for the new tile +
+    // "Quick read" box. All optional so older project files (and /old) keep
+    // working untouched. Contract: ai-projects-revamp/briefs/SHARED-BRIEF.md.
+    label: z.string().optional(), // brand name, shown small above the plain title
+    // featured = big tile on the homepage; card = small card. No tier = not in the grid.
+    tier: z.enum(['featured', 'card']).optional(),
+    badges: z.array(z.enum(['Live', 'Open source', 'Private', 'In progress'])).optional(),
+    problem: z.string().optional(), // tile + quick-read line (max ~18 words)
+    built: z.string().optional(), // tile + quick-read line (max ~18 words)
+    proof: z.array(z.string()).optional(), // 1-2 short proof items
+    // 17 Dec 2026 (Aman's review): Quick read as short bullets. When set,
+    // these replace the one-line problem/built in the Quick read box (the
+    // one-liners still feed the homepage tile).
+    problemPoints: z.array(z.string()).optional(),
+    builtPoints: z.array(z.string()).optional(),
+    techPoints: z.array(z.string()).optional(),
+    // 17 Dec 2026: homepage spotlight tile. tileArt = file name in
+    // public/paper/objects/ when it differs from the project id.
+    tileArt: z.string().optional(),
+    tileLine: z.string().optional(),
+    tilePoints: z.array(z.string()).optional(),
+    tileStats: z.array(z.tuple([z.string(), z.string()])).optional(),
+    versions: z.number().optional(),
+    span: z.string().optional(), // e.g. 'Jun 2026 to now'
+    links: z
+      .object({
+        live: z.string().optional(),
+        code: z.string().optional(),
+        template: z.string().optional(),
+      })
+      .optional(),
+    updated: z.coerce.date().optional(),
   }),
 });
 

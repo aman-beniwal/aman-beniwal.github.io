@@ -1,13 +1,29 @@
 ---
-/* 20 Aug 2026 (queue r3): re-skinned into the paper theme. Reuses the exact
-   same markdown body + project images as before — this is a shell re-skin
-   only, not a content redesign. Mirrors the minimal head/body shell from
-   src/pages/lab.astro (own <html> shell + tokens.css import, no BaseLayout /
-   global.css) so this page shares the paper background, brown ink, and
-   paper typography with /lab instead of the pixel theme. */
+/* 20 Aug 2026 (queue r3): re-skinned into the paper theme. Own <html> shell +
+   tokens.css import (no BaseLayout / global.css), so this page shares the
+   paper ground, brown ink and paper typography with the homepage.
+
+   16 Dec 2026 (audit item 9, polish pass): project pages now carry the
+   homepage's paper look and are shorter, with no copy cut.
+   - No white box: sections sit on the cream ground, split by the same
+     hairline rules as the homepage sections.
+   - v2 pages (frontmatter has `problem`): the rendered markdown is split at
+     each H2 into a section. The bold takeaway line moves into a left column
+     (always visible), the detail sits beside it on desktop. The version
+     timeline section goes full width as a grid of cream paper cards.
+   - Emoji markers are gone: the tile art (public/paper/objects/<id>.webp,
+     the same picture the homepage tile shows) is pinned beside the title with
+     PaperPhoto's real tape; section kickers get a plain "01" number.
+   - Screenshots get PaperPhoto's tape + paper-lift shadow; the end block is
+     the homepage Contact's green paper.
+   - 13px floor on every label; mermaid diagrams get a text label built from
+     their own node names. */
+import fs from 'node:fs';
+import path from 'node:path';
 import { getCollection, render } from 'astro:content';
 import '../../paper/tokens.css';
 import GoogleAnalytics from '../../components/GoogleAnalytics.astro';
+import PaperPhoto from '../../paper/components/PaperPhoto.astro';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects');
@@ -23,12 +39,16 @@ const { Content } = await render(project);
 const base = import.meta.env.BASE_URL;
 const home = base.endsWith('/') ? base : `${base}/`;
 
-// 3 Dec 2026 (audit Phase 0): share tags + a "next project" link at the end
-// of each AI project page, so a reader is never left at a dead end. Order
-// follows the homepage grid (same list as src/paper/sections/Work.astro).
-const AI_PROJECTS = ['daily-cactus', 'youtube-year', 'second-brain', 'linkedin-agent', 'job-application-system'];
+const d = project.data;
+const isV2 = Boolean(d.problem);
+const fmtDate = (dt: Date) =>
+  dt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const links = d.links ?? {};
+const badgeKey = (b: string) => b.toLowerCase().replace(/\s+/g, '-');
+
+// Next project, in homepage grid order (every project with a `tier`).
 const aiOrdered = (await getCollection('projects'))
-  .filter((p) => AI_PROJECTS.includes(p.id))
+  .filter((p) => Boolean(p.data.tier))
   .sort((a, b) => a.data.order - b.data.order);
 const idx = aiOrdered.findIndex((p) => p.id === project.id);
 const next = idx >= 0 ? aiOrdered[(idx + 1) % aiOrdered.length] : null;
@@ -44,6 +64,77 @@ const statusLabel: Record<string, string> = {
   archived: 'Archived',
   'case-study': 'Case study',
 };
+
+// Tile art: the same paper picture the homepage tile uses, if it exists.
+const artName = d.tileArt ?? project.id;
+const artFile = path.resolve('public/paper/objects', `${artName}.webp`);
+const hasArt = (d.tileArt != null || d.hasTileArt !== false) && fs.existsSync(artFile);
+const artSrc = `${home}paper/objects/${artName}.webp`;
+
+// Specific alt text for the older pages' frontmatter screenshots.
+const shotAlt: Record<string, string> = {
+  'work/second-brain-1.webp':
+    'Graph view of the notes vault: an index note in the middle linked to concepts, people, projects and career decisions, coloured by type',
+  'work/second-brain-2.webp':
+    'Wider graph view of the vault, with dated journal notes clustered around the concept notes they link to',
+};
+
+// ---- Mermaid: build a plain-text label from each diagram's node names ----
+const mermaidLabels = [...(project.body ?? '').matchAll(/```mermaid\n([\s\S]*?)```/g)].map((m) => {
+  const seen: string[] = [];
+  const nodeRe = /\b[A-Za-z0-9_]+\s*(?:[\[\(\{]+\s*"([^"]+)"\s*[\]\)\}]+|[\[\(\{]+([^\]\)\}"]+)[\]\)\}]+)/g;
+  for (const n of m[1].matchAll(nodeRe)) {
+    const t = (n[1] ?? n[2]).replace(/<br\s*\/?>/g, ' ').replace(/\s+/g, ' ').trim();
+    if (t && !seen.includes(t)) seen.push(t);
+  }
+  return seen.length ? `Flow diagram, step by step: ${seen.join('; then ')}.` : 'Flow diagram';
+});
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+function labelMermaid(html: string) {
+  let i = 0;
+  return html.replace(/<pre([^>]*data-language="mermaid"[^>]*)>/g, (_m, attrs) => {
+    const label = mermaidLabels[i++] ?? 'Flow diagram';
+    return `<pre${attrs} role="img" aria-label="${esc(label)}">`;
+  });
+}
+
+// ---- v2: split the rendered markdown into sections at each H2 ----
+type Sec = { id: string; title: string; take: string; body: string; wide: boolean };
+let intro = '';
+let sections: Sec[] = [];
+const html = labelMermaid(project.rendered?.html ?? '');
+if (isV2 && html) {
+  const parts = html.split(/(?=<h2[\s>])/);
+  if (!parts[0].startsWith('<h2')) intro = parts.shift() ?? '';
+  sections = parts.map((part) => {
+    const h = part.match(/^<h2([^>]*)>([\s\S]*?)<\/h2>\s*/);
+    if (!h) return { id: '', title: '', take: '', body: part, wide: false };
+    const id = h[1].match(/id="([^"]+)"/)?.[1] ?? '';
+    let rest = part.slice(h[0].length);
+    let take = '';
+    // The first paragraph opens with the bold takeaway (sometimes followed by
+    // more text in the same paragraph). The takeaway moves to the head; any
+    // remaining text stays as the first body paragraph.
+    const p = rest.match(/^<p><strong>([\s\S]*?)<\/strong>([\s\S]*?)<\/p>\s*/);
+    if (p) {
+      take = p[1];
+      const tail = p[2].trim();
+      rest = (tail ? `<p>${tail}</p>\n` : '') + rest.slice(p[0].length);
+    }
+    return { id, title: h[2], take, body: rest, wide: rest.includes('proj-timeline') };
+  });
+}
+// Older pages: drop a leading emoji from headings (typographic headings only).
+const oldHtml = !isV2
+  ? html.replace(/(<h[23][^>]*>)\s*(?:\p{Extended_Pictographic}️?\s*)+/gu, '$1')
+  : '';
+const navName: Record<string, string> = {
+  'Why I built it': 'Why',
+  'What I built': 'What',
+  'How it evolved': 'Versions',
+  'How I keep it good': 'Quality',
+};
+const shortName = (t: string) => navName[t] ?? t;
 ---
 
 <!doctype html>
@@ -71,36 +162,151 @@ const statusLabel: Record<string, string> = {
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   </head>
-  <body>
+  <body style={`--tape-img:url(${home}paper/tape/34.webp)`}>
     <header class="proj-topbar">
       <a href={`${home}#projects`} class="proj-back">&larr; Aman Beniwal</a>
     </header>
 
     <main id="main">
       <article class="proj-article">
+        <div class="proj-top">
         <header class="proj-header">
-          <span class="proj-emoji" role="img" aria-label={`${project.data.title} icon`}>
-            {project.data.emoji}
-          </span>
-          <h1 class="proj-title">{project.data.title}</h1>
-
-          <div class="proj-meta">
-            <span class="proj-pill">{statusLabel[project.data.status]}</span>
-            <ul class="proj-tags">
-              {project.data.tags.map((tag) => <li class="proj-pill">{tag}</li>)}
-            </ul>
+          <div class="proj-header-text">
+            <p class="proj-label">{isV2 ? (d.label ?? d.title) : statusLabel[d.status]}</p>
+            <h1 class="proj-title">{d.title}</h1>
+            {
+              isV2 ? (
+                d.badges && d.badges.length > 0 && (
+                  <ul class="proj-badges" aria-label="Status">
+                    {d.badges.map((b: string) => (
+                      <li class="proj-badge" data-badge={badgeKey(b)}>{b}</li>
+                    ))}
+                  </ul>
+                )
+              ) : (
+                <ul class="proj-badges" aria-label="Tags">
+                  {d.tags.map((tag) => <li class="proj-badge">{tag}</li>)}
+                </ul>
+              )
+            }
           </div>
         </header>
 
-        <div class="proj-body">
-          <Content />
+        {
+          isV2 && (
+            <section class="proj-quick" aria-labelledby="quick-read-h">
+              <h2 class="proj-quick-kicker" id="quick-read-h">Quick read</h2>
+              <dl class="proj-quick-facts">
+                <div class="proj-quick-row">
+                  <dt>Problem</dt>
+                  <dd>
+                    {d.problemPoints?.length ? (
+                      <ul class="proj-quick-list">{d.problemPoints.map((t: string) => <li set:html={t} />)}</ul>
+                    ) : d.problem}
+                  </dd>
+                </div>
+                {(d.builtPoints?.length || d.built) && (
+                  <div class="proj-quick-row">
+                    <dt>What I built</dt>
+                    <dd>
+                      {d.builtPoints?.length ? (
+                        <ul class="proj-quick-list">{d.builtPoints.map((t: string) => <li set:html={t} />)}</ul>
+                      ) : d.built}
+                    </dd>
+                  </div>
+                )}
+                {d.techPoints && d.techPoints.length > 0 && (
+                  <div class="proj-quick-row">
+                    <dt>Under the hood</dt>
+                    <dd>
+                      <ul class="proj-quick-list">{d.techPoints.map((t: string) => <li set:html={t} />)}</ul>
+                    </dd>
+                  </div>
+                )}
+                {d.proof && d.proof.length > 0 && (
+                  <div class="proj-quick-row">
+                    <dt>Proof</dt>
+                    <dd>
+                      <ul class="proj-quick-proof">
+                        {d.proof.map((p: string) => <li>{p}</li>)}
+                      </ul>
+                    </dd>
+                  </div>
+                )}
+              </dl>
+
+              <div class="proj-quick-side">
+                {hasArt && (
+                  <div class="proj-art" aria-hidden="true">
+                    <PaperPhoto src={artSrc} alt="" width="100%" size="small" seed={project.id} eager />
+                  </div>
+                )}
+                <ul class="proj-quick-meta">
+                  {d.versions != null && (
+                    <li><b>{d.versions}</b><span>versions</span></li>
+                  )}
+                  {d.span && (
+                    <li><b>{d.span}</b><span>span</span></li>
+                  )}
+                  {d.updated && (
+                    <li><b>{fmtDate(d.updated)}</b><span>last updated</span></li>
+                  )}
+                </ul>
+
+                {(links.live || links.template || links.code) && (
+                  <div class="proj-quick-actions">
+                    {links.live && <a class="proj-btn proj-btn-solid" href={links.live} target="_blank" rel="noopener">Open live</a>}
+                    {links.template && <a class="proj-btn proj-btn-solid" href={links.template} target="_blank" rel="noopener">Get your own</a>}
+                    {links.code && <a class="proj-btn" href={links.code} target="_blank" rel="noopener">See the code</a>}
+                  </div>
+                )}
+                {sections.length > 0 && (
+                  <nav class="proj-quick-nav" aria-label="On this page">
+                    <span class="proj-quick-nav-k">Jump to</span>
+                    <ul>
+                      {sections.filter((s) => s.id).map((s) => (
+                        <li><a href={`#${s.id}`}>{shortName(s.title)}</a></li>
+                      ))}
+                    </ul>
+                  </nav>
+                )}
+              </div>
+
+            </section>
+          )
+        }
         </div>
 
         {
-          project.data.images && project.data.images.length > 0 && (
+          isV2 ? (
+            <div class="proj-body proj-body-v2">
+              {intro && <div class="ps-intro" set:html={intro} />}
+              {sections.map((s) => (
+                <section class:list={['ps', { 'ps-wide': s.wide, 'no-take': !s.take }]} aria-labelledby={s.id || undefined}>
+                  <div class="ps-head">
+                    <h2 id={s.id || undefined} set:html={s.title} />
+                    {s.take && <p class="ps-take" set:html={s.take} />}
+                  </div>
+                  <div class="ps-body" set:html={s.body} />
+                </section>
+              ))}
+            </div>
+          ) : (
+            <div class="proj-body proj-body-old" set:html={oldHtml} />
+          )
+        }
+
+        {
+          !isV2 && project.data.images && project.data.images.length > 0 && (
             <div class="proj-shots">
               {project.data.images.map((src) => (
-                <img class="proj-shot" src={`${home}${src}`} alt={`${project.data.title} screenshot`} loading="lazy" />
+                <PaperPhoto
+                  src={`${home}${src}`}
+                  alt={shotAlt[src] ?? `Screenshot from ${project.data.title}`}
+                  width="100%"
+                  size="large"
+                  seed={src}
+                />
               ))}
             </div>
           )
@@ -108,14 +314,16 @@ const statusLabel: Record<string, string> = {
       </article>
 
       <section class="proj-end" aria-label="What next">
-        {next && (
-          <a class="proj-next" href={`${home}work/${next.id}/`}>
-            <span class="proj-next-label">Next project</span>
-            <span class="proj-next-title">{next.data.title} &rarr;</span>
-          </a>
-        )}
-        {/* 17 Dec 2026: role-seeking line removed (Aman). */}
-        <a class="proj-home" href={`${home}#projects`}>&larr; All projects</a>
+        <div class="proj-end-inner">
+          {next && (
+            <a class="proj-next" href={`${home}work/${next.id}/`}>
+              <span class="proj-next-label">Next project</span>
+              <span class="proj-next-title">{next.data.title} &rarr;</span>
+            </a>
+          )}
+          {/* 17 Dec 2026: role-seeking line removed (Aman). */}
+          <a class="proj-home" href={`${home}#projects`}>&larr; All projects</a>
+        </div>
       </section>
     </main>
 
@@ -123,11 +331,11 @@ const statusLabel: Record<string, string> = {
       <p>&copy; {new Date().getFullYear()} Aman Beniwal</p>
     </footer>
 
-    <!-- 1 Sep 2026: render the workflow diagrams. The default markdown
-         processor emits a ```mermaid fence as <pre data-language="mermaid">
-         (Shiki-highlighted, but textContent is the clean source). We read that
-         source and swap in a mermaid SVG themed to the paper palette, so it
-         reads as part of the page rather than a stock purple flowchart. -->
+    <!-- 1 Sep 2026: render the workflow diagrams. The markdown fence arrives as
+         <pre data-language="mermaid"> (Shiki-highlighted; textContent is the
+         clean source). We swap in a mermaid SVG themed to the paper palette.
+         The <pre> keeps its role="img" + aria-label (set at build time from
+         the node names), so the SVG itself is hidden from screen readers. -->
     <script>
       import mermaid from 'mermaid';
 
@@ -140,34 +348,43 @@ const statusLabel: Record<string, string> = {
           themeVariables: {
             fontFamily: "'Satoshi', 'Inter', system-ui, sans-serif",
             fontSize: '15px',
-            // Paper palette (see src/paper/tokens.css).
             background: 'transparent',
-            primaryColor: '#fffdf8', // node fill — paper-card
-            primaryTextColor: '#4a3527', // ink
-            primaryBorderColor: 'rgba(74,53,39,0.5)', // rule
-            secondaryColor: '#f3f2e9', // paper-tint
-            tertiaryColor: '#ece7d6', // paper-alt-tint
-            lineColor: '#8a4a30', // terracotta — edges
+            primaryColor: '#fffdf8',
+            primaryTextColor: '#4a3527',
+            primaryBorderColor: 'rgba(74,53,39,0.5)',
+            secondaryColor: '#f3f2e9',
+            tertiaryColor: '#ece7d6',
+            lineColor: '#8a4a30',
             edgeLabelBackground: '#f3f2e9',
             nodeBorder: 'rgba(74,53,39,0.5)',
             clusterBkg: '#ece7d6',
             titleColor: '#4a3527',
           },
-          flowchart: { curve: 'basis', htmlLabels: true, padding: 14, useMaxWidth: true },
+          // 16 Dec 2026: tighter spacing so diagrams are shorter and shrink less on phones.
+          flowchart: { curve: 'basis', htmlLabels: true, padding: 10, nodeSpacing: 24, rankSpacing: 30, diagramPadding: 4, useMaxWidth: true },
         });
 
+        // Measure labels with the real font, or node boxes come out the wrong
+        // size (seen as diagrams with too much empty space).
+        await document.fonts.ready;
         for (const [i, el] of blocks.entries()) {
           const src = el.textContent || '';
-          // Drop Shiki's inline dark background/colour so our paper panel shows.
           el.removeAttribute('style');
+          el.removeAttribute('tabindex');
           try {
             const { svg, bindFunctions } = await mermaid.render(`mmd-${i}`, src);
             el.innerHTML = svg;
+            const svgEl = el.querySelector('svg');
+            svgEl?.setAttribute('aria-hidden', 'true');
+            // Keep diagram labels at 13px or more on narrow screens: if fitting
+            // the width would shrink the 15px labels below 13px, hold a minimum
+            // width and let the panel scroll sideways instead.
+            const vbW = svgEl?.viewBox?.baseVal?.width ?? 0;
+            if (svgEl && vbW) svgEl.style.minWidth = `${Math.ceil(vbW * (13 / 15))}px`;
             bindFunctions?.(el);
             el.classList.add('mermaid-rendered');
           } catch (err) {
             console.error('[mermaid] render failed:', err);
-            // Leave the (styled) source visible as a graceful fallback.
             el.classList.add('mermaid-failed');
           }
         }
@@ -177,6 +394,10 @@ const statusLabel: Record<string, string> = {
     <style>
       * {
         box-sizing: border-box;
+      }
+
+      html {
+        overflow-x: hidden;
       }
 
       body {
@@ -203,7 +424,9 @@ const statusLabel: Record<string, string> = {
       .proj-topbar {
         display: flex;
         align-items: center;
-        padding: 20px 0;
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 10px 20px;
         border-bottom: 1px solid var(--rule);
       }
 
@@ -223,140 +446,435 @@ const statusLabel: Record<string, string> = {
       }
 
       .proj-article {
-        /* 20 Aug 2026 (queue r12): widened from 760 — too much wasted side space. */
-        max-width: 1080px;
+        max-width: 1120px;
         margin: 0 auto;
-        padding: 48px 0 64px;
+        padding: 36px 20px 40px;
       }
 
+      /* ---- Header: label, title, badges; tile art pinned on the right ---- */
       .proj-header {
-        margin-bottom: 40px;
-        border-bottom: 1px solid var(--rule);
-        padding-bottom: 28px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        align-items: center;
+        gap: 24px 48px;
+        margin-bottom: 28px;
       }
 
-      .proj-emoji {
-        font-size: 40px;
-        display: block;
-        margin-bottom: 12px;
+      .proj-header.has-art {
+        /* 17 Dec 2026 (Aman): bigger art, less empty space beside the title. */
+        grid-template-columns: minmax(0, 1fr) clamp(300px, 34vw, 460px);
+      }
+
+      .proj-label {
+        margin: 0 0 10px;
+        font-family: var(--font-mono);
+        font-size: 13px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--paper-terracotta-tint);
       }
 
       .proj-title {
-        font-size: 32px;
+        font-size: clamp(34px, 5vw, 56px);
+        font-weight: 400;
+        line-height: 1.06;
+        letter-spacing: -0.025em;
+        max-width: 20ch;
         margin: 0 0 16px;
         color: var(--ink);
+        text-shadow: var(--letterpress-onlight);
+        mix-blend-mode: multiply;
       }
 
-      .proj-meta {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 10px;
+      .proj-art {
+        align-self: center;
+        padding-top: 4px;
       }
 
-      .proj-tags {
+      .proj-art :global(.paper-photo) {
+        margin: 14px 0 0;
+        transform: rotate(1.5deg);
+      }
+
+      .proj-art :global(.paper-photo-img) {
+        aspect-ratio: 2 / 1;
+        object-fit: cover;
+        border-radius: 3px;
+      }
+
+      .proj-badges {
+        list-style: none;
+        margin: 0;
+        padding: 0;
         display: flex;
         flex-wrap: wrap;
         gap: 8px;
+      }
+
+      .proj-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 12px;
+        border: 1px solid var(--rule);
+        border-radius: 999px;
+        background: var(--paper-card);
+        font-family: var(--font-mono);
+        font-size: 13px;
+        letter-spacing: 0.04em;
+        color: var(--ink-soft);
+      }
+
+      .proj-badge[data-badge='live']::before {
+        content: '';
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--paper-terracotta-tint);
+      }
+
+      /* ---- Quick read box: a sheet of the terracotta paper ---- */
+      .proj-quick {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 270px;
+        grid-template-areas:
+          'kicker kicker'
+          'facts side'
+          'nav nav';
+        column-gap: 40px;
+        margin: 0 0 12px;
+        padding: 24px 30px 22px;
+        border-radius: 4px;
+        color: var(--paper-hero-ink);
+        background-color: var(--paper-terracotta-tint);
+        background-image: var(--paper-terracotta-bg);
+        background-size: cover;
+        background-position: center;
+        box-shadow:
+          1px 2px 0 rgba(74, 53, 39, 0.18),
+          6px 10px 22px rgba(28, 20, 12, 0.22);
+      }
+
+      .proj-quick::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: 4px;
+        pointer-events: none;
+        opacity: var(--grain-hero);
+        background-image: var(--grain-texture);
+        background-size: var(--grain-size) var(--grain-size);
+        mix-blend-mode: soft-light;
+      }
+
+      .proj-quick > * {
+        position: relative;
+        z-index: 1;
+      }
+
+      .proj-quick-kicker {
+        grid-area: kicker;
+        margin: 0 0 14px;
+        font-family: var(--font-mono);
+        font-weight: 400;
+        font-size: 13px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: rgba(244, 239, 224, 0.8);
+      }
+
+      .proj-quick-facts {
+        grid-area: facts;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .proj-quick-row {
+        display: grid;
+        grid-template-columns: 120px minmax(0, 1fr);
+        gap: 14px;
+        padding-top: 12px;
+        border-top: 1px solid rgba(244, 239, 224, 0.28);
+      }
+
+      .proj-quick-row:first-child {
+        border-top: 0;
+        padding-top: 0;
+      }
+
+      .proj-quick-row dt {
+        padding-top: 3px;
+        font-family: var(--font-mono);
+        font-size: 13px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: rgba(244, 239, 224, 0.78);
+      }
+
+      .proj-quick-row dd {
+        margin: 0;
+        font-size: 17px;
+        line-height: 1.45;
+        color: var(--paper-hero-ink);
+      }
+
+      /* 17 Dec 2026: Quick read bullets. */
+      .proj-quick-list {
         list-style: none;
         margin: 0;
         padding: 0;
       }
+      .proj-quick-list li {
+        position: relative;
+        padding-left: 16px;
+        margin: 0 0 6px;
+      }
+      .proj-quick-list li:last-child { margin-bottom: 0; }
+      .proj-quick-list li::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0.62em;
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: rgba(244, 239, 224, 0.75);
+      }
+      .proj-quick-list :global(b) { font-weight: 600; }
 
-      .proj-pill {
-        display: inline-block;
-        padding: 4px 12px;
-        border: 1px solid var(--rule);
+      .proj-quick-proof {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        font-weight: 500;
+      }
+
+      .proj-quick-side {
+        grid-area: side;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 18px;
+        padding-left: 24px;
+        border-left: 1px solid rgba(244, 239, 224, 0.28);
+      }
+
+      .proj-quick-meta {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .proj-quick-meta li {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .proj-quick-meta b {
+        font-family: var(--font-display);
+        font-weight: 400;
+        font-size: 24px;
+        line-height: 1.15;
+        color: var(--paper-hero-ink);
+        text-shadow: var(--letterpress-ondark);
+      }
+
+      .proj-quick-meta span {
+        font-family: var(--font-mono);
+        font-size: 13px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: rgba(244, 239, 224, 0.78);
+      }
+
+      .proj-quick-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      /* "Jump to": the section names, so the box doubles as a map of the page. */
+      .proj-quick-nav {
+        grid-area: nav;
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 4px 14px;
+        margin-top: 18px;
+        padding-top: 12px;
+        border-top: 1px solid rgba(244, 239, 224, 0.28);
+      }
+
+      .proj-quick-nav-k {
+        font-family: var(--font-mono);
+        font-size: 13px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: rgba(244, 239, 224, 0.78);
+      }
+
+      .proj-quick-nav ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 4px;
+      }
+
+      .proj-quick-nav a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 32px;
+        padding: 0 8px;
+        border-radius: 999px;
+        font-size: 15px;
+        color: var(--paper-hero-ink);
+        text-decoration: underline;
+        text-decoration-color: rgba(244, 239, 224, 0.4);
+        text-underline-offset: 3px;
+      }
+
+      .proj-quick-nav a:hover {
+        background: rgba(244, 239, 224, 0.16);
+      }
+
+      .proj-btn {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 18px;
+        border: 1px solid rgba(244, 239, 224, 0.7);
         border-radius: 999px;
         font-family: var(--font-mono);
-        font-size: 12px;
-        letter-spacing: 0.02em;
-        color: var(--ink-soft);
-        background: var(--paper-card);
+        font-size: 14px;
+        letter-spacing: 0.04em;
+        color: var(--paper-hero-ink);
+        text-decoration: none;
       }
 
+      .proj-btn:hover {
+        background: rgba(244, 239, 224, 0.16);
+      }
+
+      .proj-btn-solid {
+        background: var(--paper-hero-ink);
+        border-color: var(--paper-hero-ink);
+        color: #4a2a1a;
+      }
+
+      .proj-btn-solid:hover {
+        background: #fffdf8;
+      }
+
+      /* ==================================================================
+         Body: on the cream ground, no box. Shared prose rules first.
+         ================================================================== */
       .proj-body {
         font-size: 17px;
-        line-height: 1.7;
-        background: var(--paper-card);
-        border: 1px solid var(--rule);
-        border-radius: 10px;
-        padding: 32px 36px;
-      }
-
-      @media (max-width: 640px) {
-        .proj-body {
-          padding: 22px 20px;
-        }
-      }
-
-      .proj-body :global(h2) {
-        font-size: 22px;
-        margin-top: 40px;
-        margin-bottom: 12px;
-        color: var(--ink);
-      }
-
-      .proj-body :global(h3) {
-        font-size: 18px;
-        margin-top: 28px;
-        margin-bottom: 8px;
-        color: var(--ink);
+        line-height: 1.65;
+        counter-reset: ps;
       }
 
       .proj-body :global(p) {
-        margin: 0 0 16px;
+        margin: 0 0 14px;
         color: var(--ink);
       }
 
-      .proj-body :global(ul) {
-        margin: 0 0 16px;
-        padding-left: 24px;
-        list-style: disc;
+      .proj-body :global(ul),
+      .proj-body :global(ol) {
+        margin: 0 0 14px;
+        padding-left: 22px;
       }
 
       .proj-body :global(li) {
-        margin-bottom: 6px;
-        display: list-item;
+        margin-bottom: 5px;
       }
 
       .proj-body :global(li)::marker {
-        color: var(--accent);
+        color: var(--paper-terracotta-tint);
       }
 
       .proj-body :global(a) {
         color: var(--accent);
+        text-underline-offset: 3px;
       }
 
-      /* 1 Sep 2026: workflow diagram (mermaid). The markdown fence renders as
-         <pre data-language="mermaid"> (Shiki-highlighted source). Before the
-         script swaps in the SVG we keep the raw source invisible so no flash of
-         diagram code shows; a framed, tinted panel sets it apart from the prose.
-         !important beats Shiki's inline background/colour on the <pre>. */
+      .proj-body :global(blockquote) {
+        margin: 0 0 20px;
+        padding: 16px 20px;
+        border-left: 3px solid var(--paper-terracotta-tint);
+        background: var(--paper-card);
+        font-family: var(--font-display);
+        font-size: 21px;
+        line-height: 1.35;
+      }
+
+      .proj-body :global(blockquote p) {
+        margin: 0;
+      }
+
+      /* Screenshots: PaperPhoto's tape + paper-lift shadow, done in CSS so
+         images written in markdown get it too. */
+      .proj-body :global(p:has(> img)) {
+        position: relative;
+        max-width: none;
+        margin: 30px 0 26px;
+      }
+
+      .proj-body :global(p:has(> img))::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 50%;
+        z-index: 2;
+        width: 112px;
+        height: 40px;
+        transform: translate(-50%, -50%) rotate(-3deg);
+        background: var(--tape-img) center / contain no-repeat;
+        filter: drop-shadow(1px 2px 2px rgba(28, 20, 12, 0.22));
+        opacity: 0.92;
+        pointer-events: none;
+      }
+
+      .proj-body :global(img) {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 2px;
+        box-shadow:
+          3px 4px 6px rgba(28, 20, 12, 0.28),
+          10px 16px 32px rgba(28, 20, 12, 0.22);
+      }
+
+      /* ---- Mermaid diagrams: a cream card on the cream ground ---- */
       .proj-body :global(pre[data-language='mermaid']) {
-        margin: 8px 0 28px;
-        padding: 20px 18px;
-        border: 1px solid var(--rule);
-        border-radius: 10px;
-        background: var(--paper-tint) !important;
+        margin: 6px 0 20px;
+        padding: 16px 14px;
+        border: 1px solid var(--paper-line);
+        border-radius: 3px;
+        background: var(--paper-card) !important;
         text-align: center;
         overflow-x: auto;
-        /* Hide the raw source until the SVG replaces it. */
         color: transparent;
         font-size: 0;
         line-height: 0;
       }
 
-      /* Once the script has swapped in the SVG, reveal it. */
       .proj-body :global(pre[data-language='mermaid'].mermaid-rendered) {
         font-size: initial;
         line-height: initial;
       }
 
-      /* If rendering failed, fall back to showing the source legibly. */
       .proj-body :global(pre[data-language='mermaid'].mermaid-failed) {
         color: var(--ink);
-        font-size: 13px;
+        font-size: 14px;
         line-height: 1.5;
         text-align: left;
       }
@@ -366,94 +884,756 @@ const statusLabel: Record<string, string> = {
         height: auto;
       }
 
-      /* Small label above the diagram (added at the top of each project body). */
       .proj-body :global(.proj-flow-label) {
         margin: 4px 0 10px;
         font-family: var(--font-mono);
-        font-size: 12.5px;
+        font-size: 13px;
         letter-spacing: 0.08em;
         text-transform: uppercase;
         color: var(--ink-soft);
       }
 
-      .proj-shots {
-        margin-top: 40px;
-        display: flex;
-        flex-direction: column;
-        gap: 20px;
-      }
-
-      .proj-shot {
-        width: 100%;
-        height: auto;
-        display: block;
-        border-radius: 8px;
-        border: 1px solid var(--rule);
-      }
-
-      /* 3 Dec 2026 (audit Phase 0): end-of-page next step. */
-      .proj-end {
-        max-width: 1080px;
-        margin: 0 auto 56px;
-        padding-top: 32px;
+      /* ---- Older pages (no `problem`): plain flow on the cream ground ---- */
+      .proj-body-old {
+        max-width: 760px;
+        padding-top: 20px;
         border-top: 1px solid var(--rule);
       }
+
+      .proj-body-old :global(h2) {
+        margin: 34px 0 10px;
+        font-size: 26px;
+        font-weight: 400;
+      }
+
+      .proj-body-old :global(h3) {
+        margin: 22px 0 6px;
+        font-size: 20px;
+        font-weight: 400;
+      }
+
+      /* Older pages' screenshots: side by side on desktop, taped (PaperPhoto). */
+      .proj-shots {
+        max-width: 760px;
+        margin-top: 24px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+        align-items: start;
+        gap: 28px;
+      }
+
+      .proj-shots > :global(.paper-photo) {
+        min-width: 0;
+        margin-inline: 0;
+      }
+
+      /* Tables (e.g. a results table written in markdown): cream card, hairlines. */
+      .proj-body :global(table) {
+        width: 100%;
+        margin: 4px 0 16px;
+        border-collapse: collapse;
+        background: var(--paper-card);
+        border: 1px solid var(--paper-line);
+        font-size: 15.5px;
+        line-height: 1.45;
+      }
+
+      .proj-body :global(th),
+      .proj-body :global(td) {
+        padding: 9px 12px;
+        text-align: left;
+        vertical-align: top;
+        border-bottom: 1px solid var(--paper-line);
+      }
+
+      .proj-body :global(th) {
+        font-family: var(--font-mono);
+        font-weight: 400;
+        font-size: 13px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+        background: var(--paper-alt-tint);
+      }
+
+      /* ==================================================================
+         v2 sections: kicker + bold takeaway on the left, detail on the right.
+         ================================================================== */
+      .ps {
+        display: grid;
+        grid-template-columns: minmax(0, 0.36fr) minmax(0, 0.64fr);
+        column-gap: 48px;
+        padding: 28px 0 14px;
+        border-top: 1px solid var(--rule);
+        counter-increment: ps;
+      }
+
+      /* 17 Dec 2026: a section with no bold takeaway keeps only a slim label
+         column, so the content gets the width. */
+      .ps.no-take {
+        grid-template-columns: minmax(150px, 0.2fr) minmax(0, 0.8fr);
+      }
+
+      /* 17 Dec 2026: "How it works" as a short step strip instead of a tall
+         diagram. Steps done by AI carry the class "ai" (warm accent). */
+      .proj-body-v2 :global(.proj-flow) {
+        list-style: none;
+        margin: 2px 0 20px;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+        gap: 10px 22px;
+        counter-reset: flow;
+      }
+      .proj-body-v2 :global(.proj-flow > li) {
+        position: relative;
+        counter-increment: flow;
+        padding: 12px 12px 12px;
+        background: #fbf8ef;
+        border: 1px solid var(--paper-line, rgba(74, 53, 39, 0.18));
+        border-top: 3px solid rgba(74, 53, 39, 0.45);
+        border-radius: 4px;
+        font-size: 13.5px;
+        line-height: 1.4;
+        color: var(--ink-soft);
+      }
+      .proj-body-v2 :global(.proj-flow > li.ai) { border-top-color: var(--paper-terracotta-tint); }
+      .proj-body-v2 :global(.proj-flow > li b) {
+        display: block;
+        margin-bottom: 4px;
+        font-family: var(--font-display);
+        font-weight: 400;
+        font-size: 18px;
+        line-height: 1.15;
+        color: var(--ink);
+      }
+      .proj-body-v2 :global(.proj-flow > li b::before) {
+        content: counter(flow) '. ';
+        color: var(--ink-soft);
+      }
+      .proj-body-v2 :global(.proj-flow > li:not(:last-child)::after) {
+        content: '\2192';
+        position: absolute;
+        right: -18px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 15px;
+        color: var(--ink-soft);
+      }
+      .proj-body-v2 :global(.proj-flow-key) {
+        margin: -10px 0 16px;
+        font-size: 13px;
+        color: var(--ink-soft);
+      }
+      .proj-body-v2 :global(.proj-flow-key i) {
+        display: inline-block;
+        width: 14px;
+        height: 3px;
+        margin: 0 6px 3px 0;
+        vertical-align: middle;
+        background: var(--paper-terracotta-tint);
+      }
+      @media (max-width: 640px) {
+        .proj-body-v2 :global(.proj-flow) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .proj-body-v2 :global(.proj-flow > li::after) { display: none; }
+      }
+
+      /* 17 Dec 2026: two big screenshots side by side under the Quick read. */
+      .ps-intro :global(.proj-gallery) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+        margin: 8px 0 34px;
+        align-items: start;
+      }
+      .ps-intro :global(.proj-gallery figure) { margin: 0; }
+      .ps-intro :global(.proj-gallery:has(> figure:only-child)) { grid-template-columns: minmax(0, 0.62fr); }
+      .ps-intro :global(.proj-gallery img) {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 4px;
+        border: 1px solid var(--rule);
+        box-shadow: 0 10px 24px -14px rgba(74, 53, 39, 0.45);
+      }
+      .ps-intro :global(.proj-gallery figcaption) {
+        margin-top: 10px;
+        font-size: 14px;
+        line-height: 1.45;
+        color: var(--ink-soft);
+      }
+
+      .ps-head {
+        align-self: start;
+        position: sticky;
+        top: 20px;
+      }
+
+      .ps-head h2 {
+        margin: 0 0 8px;
+        font-family: var(--font-mono);
+        font-weight: 400;
+        font-size: 13px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--paper-terracotta-tint);
+      }
+
+      /* Plain typographic marker: "01", "02"... */
+      .ps-head h2::before {
+        content: counter(ps, decimal-leading-zero);
+        display: inline-block;
+        min-width: 2.4em;
+        color: var(--ink-soft);
+      }
+
+      .ps-take {
+        margin: 0 0 14px;
+        font-family: var(--font-display);
+        font-size: clamp(22px, 2.2vw, 27px);
+        line-height: 1.22;
+        letter-spacing: -0.01em;
+        color: var(--ink);
+      }
+
+      .ps-body {
+        min-width: 0;
+      }
+
+      .ps-body > :global(*:last-child) {
+        margin-bottom: 14px;
+      }
+
+      .ps-body :global(p),
+      .ps-body :global(ul:not(.proj-stats)) {
+        max-width: 68ch;
+      }
+
+      /* A section with a diagram: the tall, narrow flow chart sits in its own
+         card on the left of the detail column, the text beside it (desktop). */
+      @media (min-width: 821px) {
+        .ps-body:has(> pre[data-language='mermaid']) {
+          display: grid;
+          grid-template-columns: auto minmax(0, 1fr);
+          column-gap: 28px;
+          grid-auto-flow: row dense;
+          align-items: start;
+        }
+        .ps-body:has(> pre[data-language='mermaid']) > :global(*) {
+          grid-column: 2;
+        }
+        .ps-body > :global(pre[data-language='mermaid']) {
+          grid-column: 1;
+          grid-row: 1 / span 12;
+          min-width: 220px;
+          max-width: 360px;
+          margin-top: 4px;
+        }
+      }
+
+      /* Wide section (the version timeline): head + intro side by side, then
+         the timeline runs the full width as cream paper cards. */
+      .ps-wide .ps-body {
+        display: contents;
+      }
+
+      .ps-wide .ps-head {
+        position: static;
+        grid-row: span 2;
+      }
+
+      .ps-wide .ps-body > :global(*) {
+        grid-column: 2;
+      }
+
+      .ps-wide .ps-body > :global(.proj-timeline) {
+        grid-column: 1 / -1;
+      }
+
+      /* ---- Version timeline ---- */
+      .proj-body-v2 :global(.proj-timeline) {
+        list-style: none;
+        margin: 8px 0 18px;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .proj-body-v2 :global(.proj-timeline > li) {
+        position: relative;
+        margin: 0;
+        padding: 16px 18px 18px;
+        background: var(--paper-card);
+        border: 1px solid var(--paper-line);
+        border-top: 3px solid var(--paper-terracotta-tint);
+        border-radius: 3px;
+      }
+
+      .proj-body-v2 :global(.proj-tl-when) {
+        display: block;
+        font-family: var(--font-mono);
+        font-size: 13px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+      }
+
+      .proj-body-v2 :global(.proj-tl-name) {
+        display: block;
+        margin: 2px 0 6px;
+        font-family: var(--font-display);
+        font-weight: 400;
+        font-size: 21px;
+        line-height: 1.2;
+      }
+
+      .proj-body-v2 :global(.proj-timeline p) {
+        margin: 0;
+        font-size: 15.5px;
+        line-height: 1.55;
+      }
+
+      .proj-body-v2 :global(.proj-timeline em) {
+        font-style: normal;
+        font-weight: 600;
+        color: var(--paper-terracotta-tint);
+      }
+
+      /* ---- Chart: horizontal bars, width from --v (0-100) ---- */
+      .proj-body-v2 :global(.proj-chart) {
+        margin: 6px 0 20px;
+        padding: 18px 20px 16px;
+        border: 1px solid var(--paper-line);
+        border-radius: 3px;
+        background: var(--paper-card);
+      }
+
+      .proj-body-v2 :global(.proj-chart figcaption) {
+        margin: 0 0 14px;
+        font-family: var(--font-display);
+        font-size: 21px;
+        line-height: 1.25;
+      }
+
+      .proj-body-v2 :global(.proj-bars) {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .proj-body-v2 :global(.proj-bar) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        column-gap: 12px;
+        row-gap: 4px;
+        align-items: baseline;
+      }
+
+      .proj-body-v2 :global(.proj-bar-label) {
+        font-size: 15px;
+        color: var(--ink);
+      }
+
+      .proj-body-v2 :global(.proj-bar-value) {
+        font-family: var(--font-mono);
+        font-size: 14px;
+        color: var(--ink-soft);
+        text-align: right;
+      }
+
+      .proj-body-v2 :global(.proj-bar)::before,
+      .proj-body-v2 :global(.proj-bar)::after {
+        content: '';
+        grid-column: 1 / -1;
+        grid-row: 2;
+        height: 14px;
+        border-radius: 2px;
+      }
+
+      .proj-body-v2 :global(.proj-bar)::before {
+        background: var(--paper-alt-tint);
+        border: 1px solid var(--paper-line);
+      }
+
+      .proj-body-v2 :global(.proj-bar)::after {
+        width: calc(var(--v, 0) * 1%);
+        min-width: 4px;
+        background: var(--paper-terracotta-tint);
+      }
+
+      .proj-body-v2 :global(.proj-chart-note) {
+        margin: 14px 0 0;
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--ink-soft);
+        max-width: none;
+      }
+
+      /* ---- Stats strip ---- */
+      .proj-body-v2 :global(.proj-stats) {
+        list-style: none;
+        margin: 6px 0 18px;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+        border: 1px solid var(--paper-line);
+        border-radius: 3px;
+        background: var(--paper-card);
+      }
+
+      .proj-body-v2 :global(.proj-stats > li) {
+        display: flex;
+        flex-direction: column;
+        margin: 0;
+        padding: 14px 16px;
+        border-left: 1px solid var(--paper-line);
+      }
+
+      .proj-body-v2 :global(.proj-stats > li:first-child) {
+        border-left: 0;
+      }
+
+      .proj-body-v2 :global(.proj-stats b) {
+        font-family: var(--font-display);
+        font-weight: 400;
+        font-size: 34px;
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+        color: var(--ink);
+      }
+
+      .proj-body-v2 :global(.proj-stats span) {
+        margin-top: 4px;
+        font-family: var(--font-mono);
+        font-size: 13px;
+        line-height: 1.35;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+      }
+
+      /* ---- 17 Dec 2026: laptop sizes ----
+         Aman found the site too big on a 14" laptop. Same scale as the
+         homepage tokens (tokens.css on branch site-revamp): smaller at
+         1280-1512, back near the old sizes at 1920. Phones (<=820px) keep
+         the sizes above. 13px stays the floor.          1280   1512   1920 */
+      @media (min-width: 821px) {
+        body { font-size: clamp(16px, 0.26vw + 12.7px, 18px); }            /* 16     16.6   17.7 */
+        .proj-title { font-size: clamp(38px, 3.125vw + 4px, 56px); }       /* 44     51     56   */
+        .proj-body,
+        .proj-quick-row dd { font-size: clamp(15.5px, 0.234vw + 12.5px, 17px); } /* 15.5  16  17 */
+        .ps-take { font-size: clamp(21px, 0.78vw + 12px, 27px); }          /* 22     23.8   27   */
+        .proj-body :global(blockquote),
+        .proj-body-v2 :global(.proj-tl-name),
+        .proj-body-v2 :global(.proj-chart figcaption) { font-size: clamp(18px, 0.5vw + 12px, 21px); } /* 18.4 19.6 21 */
+        .proj-body-old :global(h2) { font-size: clamp(22px, 0.78vw + 12px, 26px); }
+        .proj-body-v2 :global(.proj-stats b) { font-size: clamp(28px, 1.2vw + 13px, 34px); } /* 28.4 31 34 */
+        .proj-quick-meta b { font-size: clamp(20px, 0.6vw + 13px, 24px); }
+        .proj-body :global(table),
+        .proj-body-v2 :global(.proj-timeline p) { font-size: clamp(14.5px, 0.16vw + 12.5px, 15.5px); }
+        .proj-article { padding-top: clamp(24px, 2.2vw, 36px); }
+      }
+
+      /* ---- Tablet ---- */
+      @media (max-width: 960px) {
+        .proj-body-v2 :global(.proj-timeline) {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 820px) {
+        .ps-intro :global(.proj-gallery) { grid-template-columns: minmax(0, 1fr); }
+        .proj-header.has-art {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .proj-art {
+          display: none;
+        }
+        .proj-quick {
+          grid-template-columns: minmax(0, 1fr);
+          grid-template-areas:
+            'kicker'
+            'facts'
+            'side'
+            'nav';
+          padding: 20px 18px 18px;
+        }
+        .proj-quick-side {
+          margin-top: 16px;
+          padding: 14px 0 0;
+          border-left: 0;
+          border-top: 1px solid rgba(244, 239, 224, 0.28);
+        }
+        .proj-quick-meta {
+          flex-direction: row;
+          flex-wrap: wrap;
+          gap: 10px 26px;
+        }
+        /* One column: takeaway stacks above the detail. */
+        .ps,
+        .ps-wide,
+        .ps.no-take {
+          grid-template-columns: minmax(0, 1fr);
+          padding: 22px 0 8px;
+        }
+        .ps-head {
+          position: static;
+        }
+        .ps-wide .ps-head {
+          grid-row: auto;
+        }
+        .ps-wide .ps-body > :global(*),
+        .ps-wide .ps-body > :global(.proj-timeline) {
+          grid-column: 1;
+        }
+      }
+
+      /* ---- Phone ---- */
+      @media (max-width: 640px) {
+        body {
+          padding-inline: 0;
+        }
+        .proj-topbar {
+          padding: 4px 16px;
+        }
+        .proj-article {
+          padding: 24px 16px 28px;
+        }
+        .proj-header {
+          margin-bottom: 20px;
+        }
+        .proj-title {
+          margin-bottom: 12px;
+        }
+        .proj-quick-row {
+          grid-template-columns: 1fr;
+          gap: 2px;
+        }
+        .proj-quick-row dt {
+          padding-top: 0;
+        }
+        .proj-quick-row dd {
+          font-size: 16px;
+        }
+        .proj-quick-nav a {
+          padding: 0 6px;
+        }
+        /* 16 Dec 2026: wrap, so a long span like "Jun 2026 to now" pushes the
+           date to the next line instead of past the box edge at 375px. */
+        .proj-quick-meta {
+          flex-wrap: wrap;
+          gap: 10px 20px;
+        }
+        .proj-quick-meta b {
+          font-size: 19px;
+          white-space: nowrap;
+        }
+        .proj-body {
+          font-size: 16.5px;
+          line-height: 1.6;
+        }
+        .ps-take {
+          font-size: 22px;
+          margin-bottom: 10px;
+        }
+        /* Phone timeline: the compact line-and-dot list, not cards. */
+        .proj-body-v2 :global(.proj-timeline) {
+          display: block;
+          position: relative;
+          padding-left: 24px;
+        }
+        .proj-body-v2 :global(.proj-timeline)::before {
+          content: '';
+          position: absolute;
+          left: 5px;
+          top: 8px;
+          bottom: 8px;
+          width: 1px;
+          background: var(--rule);
+        }
+        .proj-body-v2 :global(.proj-timeline > li) {
+          margin: 0 0 18px;
+          padding: 0;
+          background: none;
+          border: 0;
+        }
+        .proj-body-v2 :global(.proj-timeline > li:last-child) {
+          margin-bottom: 0;
+        }
+        .proj-body-v2 :global(.proj-timeline > li)::before {
+          content: '';
+          position: absolute;
+          left: -24px;
+          top: 6px;
+          width: 11px;
+          height: 11px;
+          border-radius: 50%;
+          background: var(--paper-terracotta-tint);
+          border: 2px solid var(--paper-tint);
+          box-shadow: 0 0 0 1px var(--rule);
+        }
+        .proj-body-v2 :global(.proj-tl-name) {
+          font-size: 20px;
+        }
+        .proj-body-v2 :global(.proj-chart) {
+          padding: 14px 14px 12px;
+        }
+        .proj-body-v2 :global(.proj-chart figcaption) {
+          font-size: 19px;
+        }
+        .proj-body-v2 :global(.proj-stats) {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .proj-body-v2 :global(.proj-stats > li:nth-child(odd)) {
+          border-left: 0;
+        }
+        .proj-body-v2 :global(.proj-stats > li:nth-child(n + 3)) {
+          border-top: 1px solid var(--paper-line);
+        }
+        .proj-body-v2 :global(.proj-stats b) {
+          font-size: 30px;
+        }
+        .proj-body :global(p:has(> img)) {
+          margin: 24px 0 20px;
+        }
+        .proj-body :global(p:has(> img))::before {
+          width: 88px;
+          height: 32px;
+        }
+        .proj-btn {
+          flex: 1 1 auto;
+          justify-content: center;
+        }
+      }
+
+      /* ---- End of page: the homepage Contact's green paper ---- */
+      .proj-end {
+        position: relative;
+        max-width: 1120px;
+        margin: 8px auto 0;
+        color: var(--paper-hero-ink);
+        background-color: var(--paper-hero-tint);
+        background-image: var(--paper-hero-bg);
+        background-size: cover;
+        background-position: center;
+        border-radius: 4px;
+      }
+      .proj-end::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: 4px;
+        pointer-events: none;
+        opacity: var(--grain-hero);
+        background-image: var(--grain-texture);
+        background-size: var(--grain-size) var(--grain-size);
+        mix-blend-mode: soft-light;
+      }
+      .proj-end-inner {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-areas: 'next home';
+        align-items: center;
+        gap: 6px 40px;
+        padding: 26px 30px;
+      }
       .proj-next {
+        grid-area: next;
+        align-self: center;
         display: flex;
         flex-direction: column;
         gap: 4px;
-        padding: 18px 20px;
+        padding: 16px 18px;
         min-height: 44px;
-        background: var(--paper-card);
-        border: 1px solid var(--paper-line);
+        border: 1px solid rgba(244, 239, 224, 0.5);
         border-radius: 4px;
-        color: var(--ink);
+        color: var(--paper-hero-ink);
         text-decoration: none;
-        margin-bottom: 28px;
       }
       .proj-next:hover {
-        border-color: var(--ink-soft);
+        background: rgba(244, 239, 224, 0.1);
       }
       .proj-next-label {
         font-family: var(--font-mono);
-        font-size: 12.5px;
+        font-size: 13px;
         letter-spacing: 0.08em;
         text-transform: uppercase;
-        color: var(--ink-soft);
+        color: rgba(244, 239, 224, 0.78);
       }
       .proj-next-title {
         font-family: var(--font-display);
         font-size: 24px;
-      }
-      .proj-contact {
-        font-family: var(--font-body);
-        font-size: 16px;
-        line-height: 1.6;
-        color: var(--ink);
-        max-width: 60ch;
-        margin: 0 0 12px;
-      }
-      .proj-contact a {
-        color: var(--ink);
-        text-underline-offset: 3px;
-        padding-block: 10px;
+        line-height: 1.2;
+        text-shadow: var(--letterpress-ondark);
       }
       .proj-home {
+        grid-area: home;
         display: inline-flex;
         align-items: center;
+        justify-self: end;
         min-height: 44px;
         font-family: var(--font-mono);
         font-size: 14px;
-        color: var(--ink);
+        color: var(--paper-hero-ink);
+      }
+
+      @media (max-width: 820px) {
+        .proj-end-inner {
+          grid-template-columns: minmax(0, 1fr);
+          grid-template-areas:
+            'next'
+            'home';
+          gap: 14px;
+          padding: 22px 18px 14px;
+        }
+        .proj-home {
+          justify-self: start;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .proj-end {
+          margin-inline: 16px;
+        }
       }
 
       .proj-footer {
         text-align: center;
-        padding: 24px 0 40px;
+        padding: 18px 0 28px;
         font-family: var(--font-mono);
         font-size: 13px;
         color: var(--ink-soft);
-        border-top: 1px solid var(--rule);
+      }
+      .proj-footer p {
+        margin: 0;
+      }
+
+      /* 17 Dec 2026 (Aman picked layout B): short title line, then the
+         brown Quick read with the picture, dates, buttons and "Jump to" in
+         its right column, so that column has no empty space. */
+      @media (min-width: 821px) {
+        .proj-header { margin-bottom: 18px; }
+        .proj-header-text { display: flex; flex-wrap: wrap; align-items: center; column-gap: 20px; }
+        .proj-label { flex-basis: 100%; }
+        .proj-title { margin: 0; max-width: none; }
+        .proj-quick {
+          grid-template-columns: minmax(0, 1fr) clamp(280px, 29vw, 380px);
+          grid-template-areas: 'kicker side' 'facts side';
+        }
+        .proj-quick-side { justify-content: flex-start; gap: 18px; }
+        .proj-quick-side .proj-art { padding: 0; }
+        .proj-quick-side .proj-art :global(.paper-photo) { margin: 0; }
+        .proj-quick-meta { flex-direction: row; flex-wrap: wrap; gap: 10px 24px; }
+        .proj-quick-side .proj-quick-nav {
+          display: block; margin: 0; padding: 14px 0 0;
+          border-top: 1px solid rgba(244, 239, 224, 0.28);
+        }
+        .proj-quick-side .proj-quick-nav-k { display: block; margin-bottom: 6px; }
+        .proj-quick-side .proj-quick-nav ul { flex-wrap: wrap; gap: 4px 14px; }
+        .proj-quick-side .proj-quick-nav a { padding: 0; }
       }
     </style>
   </body>

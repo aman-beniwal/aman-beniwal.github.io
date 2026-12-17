@@ -1,22 +1,32 @@
 ---
 /**
- * Work — selected AI project cards, same three projects as the pixel site's
- * "AI projects" section, pulled from src/content/projects/*.md (real copy,
- * no lorem ipsum).
+ * Work: the "AI Projects" section.
+ * 17 Dec 2026 (Aman picked option 1 of four mockups): four equal brown
+ * spotlights, 2 by 2 (one column on phones). Each shows the brand label and
+ * badge, the plain title, one line on what it does, three points on what is
+ * unique, two or three numbers and the buttons. Then a small "Also built" line
+ * with the smaller project pages and a fold-out list of small tools.
+ *
+ * Tile copy lives in each project's frontmatter: tileLine, tilePoints,
+ * tileStats (and tileArt when the art file is not named after the project).
+ * The title link is stretched over the tile; buttons sit above it.
  */
 import { getCollection } from 'astro:content';
+import smallBuilds from '../../data/small-builds.json';
 
-// 1 Sep 2026: two more AI projects added (LinkedIn Agent, Job Application
-// System). Their tile art comes later — the cards render a paper placeholder
-// slot until a paper/objects/<id>.webp exists (see hasTileArt in the frontmatter).
-const AI_PROJECTS = ['daily-cactus', 'youtube-year', 'second-brain', 'linkedin-agent', 'job-application-system'];
-const projects = (await getCollection('projects'))
-  .filter((p) => AI_PROJECTS.includes(p.id))
-  .sort((a, b) => a.data.order - b.data.order);
+const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const featured = all.filter((p) => p.data.tier === 'featured');
+const cards = all.filter((p) => p.data.tier === 'card');
 
-// 20 Aug 2026 (queue r2): tiles link out to their project pages.
 const base = import.meta.env.BASE_URL;
 const baseSlash = base.endsWith('/') ? base : base + '/';
+
+function secondary(links?: { live?: string; code?: string; template?: string }) {
+  if (links?.live) return { href: links.live, label: 'Open live' };
+  if (links?.template) return { href: links.template, label: 'Get your own' };
+  return null;
+}
+const badgeKey = (b: string) => b.toLowerCase().replace(/\s+/g, '-');
 ---
 
 <section
@@ -26,9 +36,7 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
   data-lab-kind="flow"
   data-lab-label="Work section"
   data-lab-group="Work"
-  data-lab-props="paddingTop,paddingBottom,background,maxWidth"
 >
-  {/* 20 Aug 2026 (queue r3): neuralnet decor, top-right, behind the content. */}
   <img
     src={`${baseSlash}paper/decor/neuralnet.png`}
     loading="lazy"
@@ -39,67 +47,79 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
   />
 
   <div class="work-inner">
-    <h2
-      class="work-heading"
-      data-lab-id="work.heading"
-      data-lab-kind="flow"
-      data-lab-label="Work heading"
-      data-lab-group="Work"
-      data-lab-props="fontSize,letterSpacing,color,align,marginBottom,font"
-    >
-      AI Projects
-    </h2>
+    <h2 class="work-heading">AI Projects</h2>
+    <p class="work-intro">Tools I built with AI for problems I had myself.</p>
 
-    <div class="work-grid" data-lab-id="work.grid" data-lab-kind="flow" data-lab-label="Project list" data-lab-group="Work" data-lab-props="gap,maxWidth">
+    <div class="pj-grid">
       {
-        projects.map((project) => (
-          <a
-            class="work-tile"
-            href={`${baseSlash}work/${project.id}`}
-            data-lab-id={`work.card.${project.id}`}
-            data-lab-kind="flow"
-            data-lab-label={`Project | ${project.data.title}`}
-            data-lab-group="Work"
-            data-lab-props="fontSize,color,marginTop,marginBottom,maxWidth,font"
-          >
-            <h3 class="work-tile-title">{project.data.title}</h3>
-            {project.data.bullets ? (
-              <ul class="work-tile-bullets">
-                {project.data.bullets.map((b: string) => (
-                  <li>{b}</li>
-                ))}
-              </ul>
-            ) : (
-              <p class="work-tile-summary">{project.data.summary}</p>
-            )}
-
-            {/* 20 Aug 2026 (queue r3): project art fills the reserved slot.
-                1 Sep 2026: projects without art yet (hasTileArt:false) show a
-                paper placeholder in the same slot instead of a broken image. */}
-            <div class="work-tile-image">
-              {project.data.hasTileArt === false ? (
-                <div class="work-tile-image-placeholder" aria-hidden="true">
-                  <span>Image coming soon</span>
-                </div>
-              ) : (
-                <img
-                  src={`${baseSlash}paper/objects/${project.id}.webp`}
-                  loading="lazy"
-                  decoding="async"
-                  alt=""
-                  aria-hidden="true"
-                />
+        featured.map((project) => {
+          const d = project.data;
+          const href = `${baseSlash}work/${project.id}/`;
+          const second = secondary(d.links);
+          const art = d.tileArt ?? project.id;
+          return (
+            <article class="pj-tile">
+              <div class="pj-art">
+                <img src={`${baseSlash}paper/objects/${art}.webp`} alt="" aria-hidden="true" loading="lazy" decoding="async" />
+              </div>
+              <div class="pj-top">
+                <p class="pj-label">{d.label ?? d.title}</p>
+                {d.badges && d.badges.length > 0 && (
+                  <ul class="pj-badges" aria-label="Status">
+                    {d.badges.map((b: string) => (
+                      <li class="pj-badge" data-badge={badgeKey(b)}>{b}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+              <h3 class="pj-title">
+                <a class="pj-stretch" href={href}>{d.title}</a>
+              </h3>
+              <p class="pj-line">{d.tileLine ?? d.built ?? d.summary}</p>
+              {d.tilePoints && (
+                <ul class="pj-points">
+                  {d.tilePoints.map((t: string) => <li>{t}</li>)}
+                </ul>
               )}
-            </div>
-
-            <ul class="work-tile-tags">
-              {project.data.tags.map((t: string) => (
-                <li class="work-tile-tag">{t}</li>
-              ))}
-            </ul>
-          </a>
-        ))
+              {d.tileStats && (
+                <p class="pj-stats">
+                  {d.tileStats.map(([n, l]: [string, string]) => (
+                    <span><b>{n}</b> {l}</span>
+                  ))}
+                </p>
+              )}
+              <div class="pj-actions">
+                <a class="pj-btn pj-btn-solid" href={href}>
+                  Read more<span class="pj-sr"> about {d.title}</span>
+                </a>
+                {second && (
+                  <a class="pj-btn" href={second.href} target="_blank" rel="noopener">
+                    {second.label}<span class="pj-sr"> for {d.title}</span>
+                  </a>
+                )}
+              </div>
+            </article>
+          );
+        })
       }
+    </div>
+
+    <div class="pj-more">
+      <p class="pj-more-row">
+        <span class="pj-more-k">Also built</span>
+        {cards.map((p) => <a href={`${baseSlash}work/${p.id}/`}>{p.data.title}</a>)}
+      </p>
+      <details class="pj-small">
+        <summary>{smallBuilds.length} smaller tools</summary>
+        <ul>
+          {smallBuilds.map((b) => (
+            <li>
+              {b.link ? <a href={b.link} target="_blank" rel="noopener">{b.name}</a> : <b>{b.name}</b>}
+              <span>{b.line}</span>
+            </li>
+          ))}
+        </ul>
+      </details>
     </div>
   </div>
 </section>
@@ -109,26 +129,17 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
     position: relative;
     overflow: hidden;
     border-bottom: 1px solid var(--rule);
-    /* 20 Aug 2026 (queue r10): standard 80px top space (line → heading), same
-       as every other section. */
     padding-block: var(--space-section) calc(var(--space-section) * 1.15);
   }
 
-  /* 20 Aug 2026 (queue r3): neuralnet decor, top-right, subtle and behind the
-     content. Section above is position:relative + overflow:hidden so this
-     can't spill past the section edges. */
-  /* 20 Aug 2026 (queue r6): +25% bigger, pushed up + right to almost touch the
-     top-right boundary (still fully inside — section clips overflow). */
   .work-decor-neuralnet {
     position: absolute;
     top: 2px;
     right: 2px;
     z-index: 0;
-    /* 17 Dec 2026 revamp: was min(37vw, 550px); it ran into the third card
-       once the heading got smaller on laptops. */
-    width: clamp(300px, 26vw, 550px);
+    width: clamp(260px, 22vw, 460px);
     height: auto;
-    opacity: 0.4;
+    opacity: 0.35;
     pointer-events: none;
   }
 
@@ -149,58 +160,44 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
     color: var(--ink);
     text-shadow: var(--letterpress-onlight);
     mix-blend-mode: multiply;
+    margin: 0 0 12px;
+  }
+
+  .work-intro {
+    font-size: var(--fs-body);
+    line-height: 1.5;
+    color: var(--ink-soft);
     margin: 0 0 var(--space-head);
   }
 
-  /* 20 Aug 2026 (queue): three project tiles side by side. Each tile is a
-     sheet of the terracotta hero paper; heading + one-line summary sit on it
-     in white, a reserved image slot fills the middle, tags close it out on a
-     single line at the bottom. */
-  /* 20 Aug 2026 (queue r2): smaller tiles, spread further apart, capped and
-     centred so the grid doesn't stretch edge to edge. */
-  /* 20 Aug 2026 (queue r3): wider tiles, more air between them, room for tape
-     + 2 bullets + image. */
-  .work-grid {
+  /* ---- Four spotlights, 2 by 2 ---- */
+  .pj-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 64px;
-    /* 2 Sep 2026: was capped at 1120px (its own narrower cap); now fills the
-       widened content box so the tiles align with the heading and the other
-       sections' left/right edges instead of sitting narrower and centred. */
-    margin-inline: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(20px, 2vw, 32px);
   }
 
-  .work-tile {
+  .pj-tile {
     position: relative;
     display: flex;
     flex-direction: column;
-    min-height: 0;
-    padding: 26px 24px;
-    border-radius: 4px;
-    /* 20 Aug 2026 (queue r3): visible (not hidden) so the top tape strip can
-       overhang the tile's top edge; the grain ::after below carries its own
-       border-radius so corners still read as rounded. */
-    overflow: visible;
+    padding: clamp(14px, 1.3vw, 20px) clamp(16px, 1.5vw, 24px) clamp(18px, 1.6vw, 24px);
+    border-radius: 6px;
     color: var(--paper-hero-ink);
-    text-decoration: none;
     background-color: var(--paper-terracotta-tint);
     background-image: var(--paper-terracotta-bg);
     background-size: cover;
     background-position: center;
-    /* Paper-lift shadow, light from the top-left, same language as the photos. */
     box-shadow:
       1px 2px 0 rgba(74, 53, 39, 0.18),
       6px 10px 22px rgba(28, 20, 12, 0.22);
   }
 
-  /* Grain over the terracotta so it reads as stock, not a flat swatch. Carries
-     its own border-radius now that .work-tile is overflow:visible (queue r3). */
-  .work-tile::after {
+  .pj-tile::after {
     content: '';
     position: absolute;
     inset: 0;
-    border-radius: 4px;
-    overflow: hidden;
+    border-radius: 6px;
     pointer-events: none;
     opacity: var(--grain-hero);
     background-image: var(--grain-texture);
@@ -208,172 +205,268 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
     mix-blend-mode: soft-light;
   }
 
-  .work-tile > * {
+  .pj-tile > :not(.pj-title) {
     position: relative;
     z-index: 1;
   }
 
-  /* 20 Aug 2026 (queue r3): one piece of tape at the top-centre of each tile,
-     overhanging the top edge. */
-
-  .work-tile-title {
-    font-family: var(--font-display);
-    font-weight: 400;
-    font-size: var(--fs-tile);
-    line-height: 1.05;
-    letter-spacing: -0.02em;
-    color: var(--paper-hero-ink);
-    text-shadow: var(--letterpress-ondark);
-    margin: 0 0 12px;
-  }
-
-  /* 20 Aug 2026 (queue r2): full summary now, wraps instead of clipping to
-     one line. */
-  .work-tile-summary {
-    font-family: var(--font-body);
-    font-size: 14.5px;
-    line-height: 1.4;
-    color: rgba(244, 239, 224, 0.82);
-    margin: 0 0 20px;
-  }
-
-  /* 20 Aug 2026 (queue r3): two bullets in place of the one-line summary.
-     White text on the terracotta tile, small and readable. */
-  .work-tile-bullets {
-    list-style: none;
-    margin: 0 0 20px;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .work-tile-bullets li {
-    position: relative;
-    padding-left: 14px;
-    font-family: var(--font-body);
-    font-size: 13.5px;
-    line-height: 1.5;
-    color: rgba(244, 239, 224, 0.88);
-  }
-
-  .work-tile-bullets li::before {
-    /* 1 Sep 2026: dash → round bullet (Aman's request). Nudged up a hair so
-       the glyph sits on the text's optical centre. */
-    content: '•';
-    position: absolute;
-    left: 0;
-    top: -0.05em;
-    color: rgba(244, 239, 224, 0.6);
-  }
-
-  /* 20 Aug 2026 (queue r4): fixed 3:2 slot (matches the source art) so all
-     three project images crop identically and read as one consistent set. */
-  .work-tile-image {
-    flex: none;
-    width: 100%;
-    aspect-ratio: 3 / 2;
-    margin-bottom: 20px;
-    border-radius: 3px;
+  .pj-art {
+    aspect-ratio: 2 / 1;
+    margin-bottom: 16px;
+    border-radius: 4px;
     overflow: hidden;
+    background: #c9774e;
   }
-
-  .work-tile-image img {
+  .pj-art img {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center;
-    display: block;
   }
 
-  /* 1 Sep 2026: placeholder slot for projects whose art hasn't been added yet.
-     A soft cream panel with a dashed rule and a small mono caption, so an
-     empty tile still reads as intentional on the terracotta card. */
-  .work-tile-image-placeholder {
-    width: 100%;
-    height: 100%;
+  .pj-top {
     display: flex;
     align-items: center;
-    justify-content: center;
-    background: rgba(244, 239, 224, 0.1);
-    border: 1px dashed rgba(244, 239, 224, 0.4);
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    margin-bottom: 4px;
   }
 
-  .work-tile-image-placeholder span {
+  .pj-label {
+    margin: 0;
     font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.08em;
+    font-size: 13px;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: rgba(244, 239, 224, 0.6);
+    color: rgba(244, 239, 224, 0.78);
   }
 
-  /* Pinned to the bottom so the tags line up across tiles of differing height. */
-  .work-tile-tags {
+  .pj-badges {
     list-style: none;
-    margin: auto 0 0;
+    margin: 0;
     padding: 0;
     display: flex;
-    gap: 12px;
+    gap: 6px;
+  }
+
+  .pj-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 1px 10px;
+    border: 1px solid rgba(244, 239, 224, 0.5);
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--paper-hero-ink);
+  }
+  .pj-badge[data-badge='live']::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .pj-title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: var(--fs-tile);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin: 4px 0 6px;
+    color: var(--paper-hero-ink);
+    text-shadow: var(--letterpress-ondark);
+  }
+  .pj-title a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .pj-stretch::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: 6px;
+  }
+  .pj-stretch:focus-visible {
+    outline: none;
+  }
+  .pj-stretch:focus-visible::after {
+    outline: 2px solid var(--paper-hero-ink);
+    outline-offset: 3px;
+  }
+
+  .pj-line {
+    margin: 0;
+    font-size: var(--fs-body);
+    line-height: 1.5;
+    color: rgba(244, 239, 224, 0.94);
+  }
+
+  .pj-points {
+    list-style: none;
+    margin: 12px 0 0;
+    padding: 0;
+  }
+  .pj-points li {
+    position: relative;
+    padding-left: 16px;
+    margin: 0 0 5px;
+    font-size: 15px;
+    line-height: 1.45;
+    color: rgba(244, 239, 224, 0.9);
+  }
+  .pj-points li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.6em;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #e9c9a8;
+  }
+
+  .pj-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    margin: 12px 0 0;
+    font-size: 14px;
+    color: rgba(244, 239, 224, 0.75);
+  }
+  .pj-stats b {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 20px;
+    color: var(--paper-hero-ink);
+  }
+
+  .pj-actions {
+    position: relative;
+    z-index: 3;
+    margin-top: auto;
+    padding-top: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .pj-btn {
+    position: relative;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid rgba(244, 239, 224, 0.7);
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    color: var(--paper-hero-ink);
+    text-decoration: none;
+    transition: background 0.15s;
+  }
+  .pj-btn:hover {
+    background: rgba(244, 239, 224, 0.16);
+  }
+  .pj-btn:focus-visible {
+    outline: 2px solid var(--paper-hero-ink);
+    outline-offset: 2px;
+  }
+  .pj-btn-solid {
+    background: var(--paper-hero-ink);
+    border-color: var(--paper-hero-ink);
+    color: #4a2a1a;
+  }
+  .pj-btn-solid:hover {
+    background: #fffdf8;
+  }
+
+  .pj-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
     overflow: hidden;
+    clip: rect(0 0 0 0);
     white-space: nowrap;
   }
 
-  .work-tile-tag {
-    flex: none;
+  /* ---- Also built: small, one line, plus a fold-out list ---- */
+  .pj-more {
+    margin-top: clamp(22px, 2vw, 32px);
+    padding-top: 16px;
+    border-top: 1px solid var(--rule);
+    font-size: 15px;
+    color: var(--ink-soft);
+  }
+  .pj-more-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 24px;
+    margin: 0;
+  }
+  .pj-more-k {
     font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.06em;
+    font-size: 13px;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: rgba(244, 239, 224, 0.72);
   }
-
-  .work-tile-tag::before {
-    content: '· ';
+  .pj-more a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--rule);
+    text-underline-offset: 4px;
   }
-
-  .work-tile-tag:first-child::before {
-    content: '';
+  .pj-more a:hover {
+    text-decoration-color: var(--ink);
+  }
+  .pj-small {
+    margin-top: 10px;
+  }
+  .pj-small summary {
+    cursor: pointer;
+    width: fit-content;
+    color: var(--ink);
+  }
+  .pj-small ul {
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 32px;
+  }
+  .pj-small li {
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .pj-small li b,
+  .pj-small li a {
+    margin-right: 6px;
+    font-weight: 500;
+    color: var(--ink);
   }
 
   @media (max-width: 860px) {
-    .work-grid {
-      grid-template-columns: 1fr;
-      max-width: 460px;
+    .pj-grid {
+      grid-template-columns: minmax(0, 1fr);
     }
-    .work-tile {
-      min-height: 420px;
+    .pj-small ul {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 
-  /* 20 Aug 2026 (mobile): trimmed the desktop-sized 100px padding, and pulled
-     the neuralnet decor down so it stays a subtle corner accent instead of
-     dominating a narrow tile column (it was already small in vw terms, but
-     confirming an explicit mobile size here rather than relying on vw math). */
   @media (max-width: 767px) {
-    .paper-work {
-      padding-block: 64px 72px;
-    }
     .work-inner {
-      padding-inline: 20px;
+      max-width: none;
+      padding-inline: 16px;
     }
-    /* 24 Aug 2026 (mobile queue): neuralnet decor read poorly on phone; hide it
-       instead of resizing. */
     .work-decor-neuralnet {
       display: none;
-    }
-    .work-tile {
-      padding: 22px 20px;
-      min-height: 0;
-    }
-  }
-
-  /* 20 Aug 2026 (mobile): 375/320px. */
-  @media (max-width: 480px) {
-    .paper-work {
-      padding-block: 48px 56px;
-    }
-    .work-heading {
-      margin-bottom: 28px;
     }
   }
 </style>

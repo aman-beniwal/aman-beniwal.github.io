@@ -57,3 +57,9 @@ Paper/assets/
 # history regardless of what gets self-hosted. Converted woff2 web copies
 # of the actually-licensed fonts live in public/fonts/ and ARE committed.
 Paper/Fonts/
+
+# AI projects revamp working notes (private research, never publish)
+/ai-projects-revamp/
+
+# Generalist section working notes + prototypes (local only)
+/generalist-section/

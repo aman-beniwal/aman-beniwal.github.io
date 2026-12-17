@@ -107,9 +107,24 @@ stays today's; the deeper "halfway"/"cocoa" files are parked in
 `ai-projects-revamp/site-audit/brown-options/`. Handwriting: Aman picked Reenie Beanie (17 Dec) for two small notes, the
 hero "hi, that's me" by the photo (desktop only) and the skills hint;
 backups he liked: Nothing You Could Do, Homemade Apple (`--font-hand` in
-tokens.css). Loaded from Google Fonts for now: self-host before going live.
+tokens.css). Loaded from Google Fonts (one small file).
 Life outside work: quotes and songs stay separate blocks (Aman: separate
 topics); only the books went to 6 per row on laptops.
+
+## Review mode (on-page comments, Dec 2026)
+
+In `npm run dev` only, every page has a **Review** button (bottom right). Aman
+turns it on, highlights text or clicks a block, tags it (Words / Placement /
+Cut / Idea) and writes a short note. Notes save to
+`ai-projects-revamp/review-notes.json` (gitignored). Code: `plugins/review-mode.mjs`
+(save point + injects the script, dev only) and `plugins/review-client.js` (the UI).
+Not in the built site (checked: `dist/` has none of it).
+
+When Aman says **"go"**: read the JSON, handle every `open` note (use `quote`,
+`target`, `section`, `page` to find the source; `answer` holds his reply to an
+earlier question), then set each note's `status` to `done` with a few-word `reply`,
+or to `question` with a one-line question. The page picks replies up within a
+few seconds. Don't delete notes; Aman deletes his own.
 
 ## Conventions / gotchas
 
@@ -130,3 +145,37 @@ topics); only the books went to 6 per row on laptops.
   (1-4 plain one-skill points per role; no metrics).
 - Share image (LinkedIn/WhatsApp preview) is `public/og/home.jpg`, 1200x630 JPG. Its source
   page is `ai-projects-revamp/site-audit/og-card.html`; re-render with headless Chrome.
+
+## AI Projects revamp (in progress, Nov 2026)
+
+Working notes live in `ai-projects-revamp/` (gitignored, private). Before any
+work on the AI Projects section, read `ai-projects-revamp/README.md`, then
+`TRACKER.md` and `PLAN.md`; follow `RULES.md`. After every reply, update
+`TRACKER.md`, `CONVERSATION-LOG.md` and `DECISIONS.md` there. A
+UserPromptSubmit hook (`.claude/settings.json`, local only) auto-saves Aman's
+messages to `ai-projects-revamp/log/AMAN-MESSAGES.md`.
+
+## Generalist section (in progress, Dec 2026)
+
+A new scroll-driven, sketched section showing range + deep pockets (was
+likely to replace `Skills.astro`; open question since Aman signed off the
+Duet skills tree on 16 Dec). Working notes and prototypes live in
+`generalist-section/` (gitignored, local only). Read
+`generalist-section/README.md` first.
+
+## AI Projects, live 17 Dec 2026
+
+- **Homepage section** (`src/paper/sections/Work.astro`): four equal brown
+  spotlights, 2 by 2 (Aman picked this from four mockups). Tile copy is in each
+  featured project's frontmatter: `tileLine`, `tilePoints` (3), `tileStats`,
+  and `tileArt` (KMS borrows the old `second-brain` art). Below: a small "Also
+  built" line (tier `card` projects) and a fold-out list of smaller tools from
+  `src/data/small-builds.json`.
+- **Project pages** (`src/pages/work/[...slug].astro`), Aman's layout B: short
+  title line, then the brown Quick read with the picture, dates, buttons and
+  "Jump to" in its right column. Copy rules (from his Daily Cactus notes): plain
+  title, Quick read as bullets incl. what is unique, no proof row, a step strip,
+  at most 6 history lines, 1-2 minute read.
+- Aman has not finished reading the rewritten pages; he reviews them with
+  Review mode on `npm run dev` and sends notes. KMS and LinkedIn screenshots
+  are still to come from him.
