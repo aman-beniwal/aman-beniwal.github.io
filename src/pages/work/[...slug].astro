@@ -161,10 +161,12 @@ const shortName = (t: string) => navName[t] ?? t;
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reenie+Beanie&display=swap" />
   </head>
   <body style={`--tape-img:url(${home}paper/tape/34.webp)`}>
     <header class="proj-topbar">
-      <a href={`${home}#projects`} class="proj-back">&larr; Aman Beniwal</a>
+      <a href={`${home}#projects`} class="proj-back">&larr; Home</a>
     </header>
 
     <main id="main">
@@ -215,14 +217,6 @@ const shortName = (t: string) => navName[t] ?? t;
                     </dd>
                   </div>
                 )}
-                {d.techPoints && d.techPoints.length > 0 && (
-                  <div class="proj-quick-row">
-                    <dt>Under the hood</dt>
-                    <dd>
-                      <ul class="proj-quick-list">{d.techPoints.map((t: string) => <li set:html={t} />)}</ul>
-                    </dd>
-                  </div>
-                )}
                 {d.proof && d.proof.length > 0 && (
                   <div class="proj-quick-row">
                     <dt>Proof</dt>
@@ -241,37 +235,40 @@ const shortName = (t: string) => navName[t] ?? t;
                     <PaperPhoto src={artSrc} alt="" width="100%" size="small" seed={project.id} eager />
                   </div>
                 )}
-                <ul class="proj-quick-meta">
-                  {d.versions != null && (
-                    <li><b>{d.versions}</b><span>versions</span></li>
-                  )}
-                  {d.span && (
-                    <li><b>{d.span}</b><span>span</span></li>
-                  )}
-                  {d.updated && (
-                    <li><b>{fmtDate(d.updated)}</b><span>last updated</span></li>
-                  )}
-                </ul>
-
+                {d.tileStats && d.tileStats.length > 0 && (
+                  <ul class="proj-quick-stats">
+                    {d.tileStats.map(([n, l]: [string, string]) => (
+                      <li><b>{n}</b><span>{l}</span></li>
+                    ))}
+                  </ul>
+                )}
+                <p class="proj-quick-meta">
+                  {[
+                    d.versions != null ? `${d.versions} versions` : null,
+                    d.span,
+                    d.updated ? `updated ${fmtDate(d.updated)}` : null,
+                  ].filter(Boolean).join(' · ')}
+                </p>
                 {(links.live || links.template || links.code) && (
                   <div class="proj-quick-actions">
                     {links.live && <a class="proj-btn proj-btn-solid" href={links.live} target="_blank" rel="noopener">Open live</a>}
-                    {links.template && <a class="proj-btn proj-btn-solid" href={links.template} target="_blank" rel="noopener">Get your own</a>}
-                    {links.code && <a class="proj-btn" href={links.code} target="_blank" rel="noopener">See the code</a>}
+                    {links.template && <a class="proj-btn proj-btn-solid" href={links.template} target="_blank" rel="noopener">Get your own: open source on GitHub</a>}
+                    {links.code && !links.template && <a class="proj-btn proj-btn-solid" href={links.code} target="_blank" rel="noopener">See the code</a>}
+                    {d.tryNote && <span class="proj-try-note" aria-hidden="true">&uarr; {d.tryNote}</span>}
                   </div>
-                )}
-                {sections.length > 0 && (
-                  <nav class="proj-quick-nav" aria-label="On this page">
-                    <span class="proj-quick-nav-k">Jump to</span>
-                    <ul>
-                      {sections.filter((s) => s.id).map((s) => (
-                        <li><a href={`#${s.id}`}>{shortName(s.title)}</a></li>
-                      ))}
-                    </ul>
-                  </nav>
                 )}
               </div>
 
+              {sections.length > 0 && (
+                <nav class="proj-quick-nav" aria-label="On this page">
+                  <span class="proj-quick-nav-k">Jump to</span>
+                  <ul>
+                    {sections.filter((s) => s.id).map((s) => (
+                      <li><a href={`#${s.id}`}>{shortName(s.title)}</a></li>
+                    ))}
+                  </ul>
+                </nav>
+              )}
             </section>
           )
         }
@@ -1611,29 +1608,39 @@ const shortName = (t: string) => navName[t] ?? t;
         margin: 0;
       }
 
-      /* 17 Dec 2026 (Aman picked layout B): short title line, then the
-         brown Quick read with the picture, dates, buttons and "Jump to" in
-         its right column, so that column has no empty space. */
+      /* 18 Dec 2026 (Aman's notes): layout B. The right column holds the
+         picture, the key numbers, one small dates line and the buttons with a
+         handwritten nudge. "Jump to" is its own line along the bottom. */
+      .proj-quick-stats { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+      .proj-quick-stats li { display: flex; flex-direction: column; }
+      .proj-quick-stats b {
+        font-family: var(--font-body); font-weight: 500; font-size: 24px; line-height: 1.15;
+        font-variant-numeric: lining-nums; color: var(--paper-hero-ink);
+      }
+      .proj-quick-stats span { font-size: 14px; line-height: 1.35; color: rgba(244, 239, 224, 0.8); }
+      .proj-quick-meta { margin: 0; font-size: 13px; letter-spacing: 0.02em; color: rgba(244, 239, 224, 0.7); }
+      .proj-quick-actions { align-items: center; }
+      .proj-try-note {
+        font-family: var(--font-hand); font-size: 26px; line-height: 1; white-space: nowrap;
+        color: rgba(244, 239, 224, 0.92); transform: rotate(-3deg); margin-left: 14px;
+        flex-basis: 100%; /* always its own line under the button, so the arrow points up at it */
+      }
+      /* Numbers in the body font: the display face's old-style "11" read as "II". */
+      .proj-body-v2 :global(.proj-stats b) { font-family: var(--font-body); font-weight: 500; font-variant-numeric: lining-nums; }
       @media (min-width: 821px) {
         .proj-header { margin-bottom: 18px; }
         .proj-header-text { display: flex; flex-wrap: wrap; align-items: center; column-gap: 20px; }
         .proj-label { flex-basis: 100%; }
         .proj-title { margin: 0; max-width: none; }
-        .proj-quick {
-          grid-template-columns: minmax(0, 1fr) clamp(280px, 29vw, 380px);
-          grid-template-areas: 'kicker side' 'facts side';
-        }
-        .proj-quick-side { justify-content: flex-start; gap: 18px; }
-        .proj-quick-side .proj-art { padding: 0; }
+        .proj-quick { grid-template-columns: minmax(0, 1fr) clamp(280px, 29vw, 380px); grid-template-areas: 'kicker kicker' 'facts side' 'nav nav'; }
+        .proj-quick-side { justify-content: flex-start; gap: 16px; }
+        .proj-quick-side .proj-art { padding: 0; margin-bottom: 4px; }
         .proj-quick-side .proj-art :global(.paper-photo) { margin: 0; }
-        .proj-quick-meta { flex-direction: row; flex-wrap: wrap; gap: 10px 24px; }
-        .proj-quick-side .proj-quick-nav {
-          display: block; margin: 0; padding: 14px 0 0;
-          border-top: 1px solid rgba(244, 239, 224, 0.28);
-        }
-        .proj-quick-side .proj-quick-nav-k { display: block; margin-bottom: 6px; }
-        .proj-quick-side .proj-quick-nav ul { flex-wrap: wrap; gap: 4px 14px; }
-        .proj-quick-side .proj-quick-nav a { padding: 0; }
+        .proj-quick-stats { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 12px 18px; }
+      }
+      @media (max-width: 820px) {
+        .proj-quick-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 18px; }
+        .proj-quick-stats b { font-size: 21px; }
       }
     </style>
   </body>

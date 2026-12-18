@@ -1,78 +1,68 @@
 ---
-title: 'My LinkedIn filter'
-label: 'LinkedIn Agent'
+title: 'My LinkedIn agent'
+label: 'LinkedIn Feed Digest'
 emoji: '🔎'
-summary: 'A read-only helper that reads my own LinkedIn feed in my own browser and turns it into one short page of roles, deadlines and a few posts worth a look.'
+summary: 'A private agent that reads my LinkedIn feed for me, searches LinkedIn and the web for roles, and turns it all into one page: roles and opportunities sorted by fit, the month''s big trends, and short summaries of the posts worth reading.'
 tier: 'featured'
 badges: ['Private']
-problem: 'Good hiring posts show once and vanish, so I scrolled LinkedIn 30 to 40 minutes a day.'
-built: 'A read-only helper in my own Chrome that reads my feed and gives me one short decision page.'
+problem: 'Good hiring posts show up once in the feed and are gone if I scroll past, so I was scrolling 30 to 40 minutes a day.'
+built: 'An agent that reads my feed and searches for roles, then gives me one page of what is worth acting on.'
 problemPoints:
-  - 'Hiring posts show up once and then vanish from the feed.'
-  - 'So I scrolled the whole feed every day, about 30 to 40 minutes by my own guess, mostly through noise.'
+  - 'Good hiring posts show up once in the feed. If I scrolled past, they were gone.'
+  - 'Keeping up meant about 30 to 40 minutes of scrolling a day.'
+  - 'Most of the feed was noise. I wanted to decide from one page, without opening every post.'
 builtPoints:
-  - 'One click reads about 50 posts and gives me one page: roles to decide on, deadlines, themes and a few posts worth a comment.'
-  - '<b>Read-only, in my own browser:</b> it only scrolls and reads. It never clicks, likes, comments or opens a profile.'
-  - '<b>Checked against the real post:</b> code compares every saved post with its public page for author, text and link.'
-  - '<b>Limits live in code:</b> fit rules and search limits are written in code, so an agent cannot quietly ignore them.'
-  - 'It remembers what it showed me, so tomorrow has only new posts.'
-techPoints:
-  - 'A private Chrome extension saves the posts. Checking and judging happen later, on the saved files.'
-versions: 3
+  - '<b>Reads the feed for me:</b> I press Start on my laptop or phone. It scrolls slowly, like a person would, and saves the posts. It never likes, comments or messages anyone.'
+  - '<b>Searches too:</b> it also looks for roles through LinkedIn search and the open web, with strict limits on how often.'
+  - '<b>Sorts every post:</b> AI marks each one as a role, an opportunity like a fellowship, a post worth reading, or noise. My experience and city rules are applied by code, the same way every time.'
+  - '<b>Big picture:</b> once a month it shows what many posts in my feed point to, like a new kind of role opening up. Every post also gets a short summary, so I rarely need to open it.'
+  - '<b>Favourite authors:</b> posts from a short list of people I follow closely are flagged, matched by their profile link, not a guess on the name.'
+  - '<b>One page to act on:</b> roles stay on the page until I mark them Applied, Saved or Skip, with search and keyboard shortcuts. Every saved post is checked against the real public post.'
+versions: 4
 span: 'Jul 2026 to now'
-tags: ['AI', 'Automation', 'Safety']
+links: {}
+tags: ['AI', 'Agents', 'Automation']
 status: 'ongoing'
-order: 3
+order: 1
 date: 2026-07-13
-updated: 2026-12-17
+updated: 2026-12-18
 hasTileArt: true
-bullets:
-  - 'Works inside my own Chrome, read-only: it never clicks, likes, comments or opens a profile.'
-  - 'Every post is checked against the public page, and the safety limits live in code, not in a note.'
-tileLine: 'One click turns my LinkedIn feed into one short page of roles, deadlines and posts worth reading.'
+bullets: ['Reads my LinkedIn feed for me and gives me one page to act on', 'Every saved post is checked against the real one']
+tileLine: 'It reads my feed and searches LinkedIn and the web for roles, then gives me one page: roles to act on, the month''s trends and short post summaries.'
 tilePoints:
-  - 'Read-only, in my own browser: it never clicks or posts'
-  - 'Every post is checked against its public page'
-  - 'Shows only what is new since last time'
+  - 'Reads my feed at a person''s pace; never likes or comments'
+  - 'Big picture: the month''s trends, plus a summary of each post'
+  - 'Roles sorted by my rules; favourite authors flagged; one page to act on'
 tileStats:
-  - ['~1,200', 'posts judged']
-  - ['282 of 298', 'matched the public post']
+  - ['~1,650', 'posts sorted']
+  - ['1 in 4', 'make my page']
+  - ['5', 'trends a month']
 ---
+
+<div class="proj-gallery">
+<figure><img src="/work/linkedin-digest-chart.webp" alt="The top of the LinkedIn Feed Digest page: 11 scrolls and 508 posts read, 132 worth a look, and a stream chart showing for each scroll how many posts were roles, reads, light posts, ruled out or off-topic" width="830" height="420" loading="lazy" /><figcaption>The digest: what each scroll held, at a glance.</figcaption></figure>
+<figure><img src="/work/linkedin-big-picture.webp" alt="The Big picture section for December 2026: a trend that many posts point to, public-interest AI work opening to non-researchers, with the examples behind it" width="816" height="183" loading="lazy" /><figcaption>Big picture: what many posts point to this month.</figcaption></figure>
+</div>
 
 ## How it works
 
 <ol class="proj-flow">
-<li><b>Start</b>I click once in my own Chrome</li>
-<li><b>Read</b>The extension saves about 50 posts</li>
-<li><b>Check</b>Code compares each post with its public page</li>
-<li class="ai"><b>Judge</b>Claude labels each post: job, idea, personal or junk</li>
-<li><b>Filter</b>Code removes poor fits by my city and years rules</li>
-<li><b>Page</b>One short decision page</li>
+<li><b>Start</b>I press Start on my laptop or phone</li>
+<li><b>Read</b>It scrolls my feed slowly, and searches for roles</li>
+<li><b>Check</b>Code matches each post with its public page</li>
+<li class="ai"><b>Sort</b>AI sorts each post and writes a short card</li>
+<li class="ai"><b>Trends</b>AI finds what many posts point to this month</li>
+<li><b>Page</b>One page, updated once a day</li>
 </ol>
 <p class="proj-flow-key"><i></i>Steps done by AI. The rest is plain code.</p>
 
-- I start every run by hand. Nothing runs on a server.
-- It reads slowly and stops at any login or check page.
-- It still touches LinkedIn's rules on bots, even read-only. I kept it as small and careful as I could.
+- It only reads. Nothing starts on its own, and it stays slow on purpose, because LinkedIn does not like bots.
+- **Want your own?** It is private because it holds other people's posts, but [drop me a mail](mailto:beniwalaman2@gmail.com) and I will share a clean copy of the code.
 
-## How it evolved
+## How it grew
 
-- **Jul 2026:** Claude drove my browser and sorted posts into cards. Early checks found 3 of 5 authors wrong.
-- **Sep 2026:** added search and a sortable table. Fit rules moved into code after four AI judges answered one question four ways.
-- **Oct 2026:** LinkedIn paused search on my account after the agent retried on its own. I wrote hard limits into code.
-- **Nov 2026:** moved the reader into a private extension. An audit then found errors my tests had missed, so I rebuilt it and now test on real posts.
-- **Nov 2026:** the digest became one decision page, built to be read in about five minutes.
-
-## Results
-
-<ul class="proj-stats"><li><b>~1,200</b><span>posts read and judged</span></li><li><b>282 of 298</b><span>saved posts matched the public page</span></li><li><b>8 min</b><span>average to save 50 posts, down from about 20 a run</span></li></ul>
-
-## Still open
-
-- I have not measured the minutes it saves me, or any role that came from it.
-- The newest page has not had a full live day yet.
-- Search has barely run since the pause, so its limits are mostly untested.
-
-## Try it
-
-It is private, because its files hold other people's posts. I plan a clean kit later with made-up sample posts.
+- **Jul 2026:** AI drove my own browser. The first check found 3 of 5 authors wrong, so checking became the core.
+- **Sep 2026:** added two search sources and moved my fit rules into code.
+- **Oct 2026:** LinkedIn paused search on my account after one fast run. The safety limits went into code the same week.
+- **Nov 2026:** became a private browser extension: one click, and every post checked against its public page.
+- **Dec 2026:** one monthly page, a link to my job tracker, and a phone version.

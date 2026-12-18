@@ -63,8 +63,9 @@ array at the top. Settled by Aman on 16 Dec; don't redesign it.
   startups and technology). A category chip only shows once a book carries
   it, so Neuroscience, Technology and Fiction appear on their own later.
   Covers are cropped to a 2:3 shape by CSS, so any new cover (even a wide one)
-  comes out the same height. Not built yet: a "See all books" page for the
-  full list of about 40 books, waiting on Aman's list.
+  comes out the same height. Books marked `home: true` (10, startup/business
+  first) show on the homepage; all 34 show on `/books/` (src/pages/books.astro,
+  Beyond in mode="books"), linked by "See all 34 books".
 - **Quotes.** `quotes` array: text, author, source, an engraving (`art`) and
   a paper. The five quotes there now are placeholders until Aman sends his
   own. Engravings available (cream and ink versions in `public/paper/beyond/`
@@ -176,6 +177,7 @@ Duet skills tree on 16 Dec). Working notes and prototypes live in
   "Jump to" in its right column. Copy rules (from his Daily Cactus notes): plain
   title, Quick read as bullets incl. what is unique, no proof row, a step strip,
   at most 6 history lines, 1-2 minute read.
+- 18 Dec: all 7 pages rewritten from verified fact sheets (`ai-projects-revamp/drafts/facts-2026-12-18/`). Rules: no model names ("the AI editor"), sections optional per page, no cost talk on KMS. Review mode now keeps unsaved notes in the browser if the dev server is down.
 - Aman has not finished reading the rewritten pages; he reviews them with
   Review mode on `npm run dev` and sends notes. KMS and LinkedIn screenshots
   are still to come from him.

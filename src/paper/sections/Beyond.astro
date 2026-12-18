@@ -33,30 +33,60 @@ const cats: Record<string, { label: string; color: string }> = {
   science: { label: 'Science', color: '#8f9a3c' },
   history: { label: 'History', color: '#8b6142' },
   fiction: { label: 'Fiction', color: '#c98a9b' },
+  biography: { label: 'Biography', color: '#a5523f' },
 };
 
 /* First tag is the one on the pocket; the rest only count for the filter. */
 const books = [
-  { title: 'Essentialism', author: 'Greg McKeown', cover: 'essentialism.jpg', tags: ['productivity'] },
-  { title: 'Stillness is the Key', author: 'Ryan Holiday', cover: 'stillness.jpg', tags: ['philosophy'] },
-  { title: 'The Almanack of Naval Ravikant', author: 'Eric Jorgenson', cover: 'almanack-naval.jpg', tags: ['models', 'finance'] },
-  { title: 'Siddhartha', author: 'Hermann Hesse', cover: 'siddhartha.jpg', tags: ['philosophy'] },
-  { title: 'Zero to One', author: 'Peter Thiel', cover: 'zero-to-one.jpg', tags: ['startups'] },
-  { title: 'Man’s Search for Meaning', author: 'Viktor Frankl', cover: 'mans-search.jpg', tags: ['psychology', 'philosophy'] },
-  { title: 'Zero to Scale', author: 'Arindam Paul', cover: 'zero-to-scale.jpg', tags: ['startups'] },
-  { title: 'The Money Trap', author: 'Alok Sama', cover: 'money-trap.jpg', tags: ['finance', 'history'] },
-  { title: 'Clearing the Air', author: 'Hannah Ritchie', cover: 'clearing-the-air.jpg', tags: ['science'] },
+  // home: true = shown on the homepage shelf. The rest show on /books/ (18 Dec 2026, Aman's list).
+  { title: 'Zero to One', author: 'Peter Thiel', cover: 'zero-to-one.jpg', tags: ['startups'], home: true },
+  { title: 'Zero to Scale', author: 'Arindam Paul', cover: 'zero-to-scale.jpg', tags: ['startups'], home: true },
+  { title: 'The McKinsey Way', author: 'Ethan M. Rasiel', cover: 'mckinsey-way.jpg', tags: ['models'], home: true },
+  { title: 'The Almanack of Naval Ravikant', author: 'Eric Jorgenson', cover: 'almanack-naval.jpg', tags: ['models', 'finance'], home: true },
+  { title: 'The Money Trap', author: 'Alok Sama', cover: 'money-trap.jpg', tags: ['finance', 'history'], home: true },
+  { title: 'Clearing the Air', author: 'Hannah Ritchie', cover: 'clearing-the-air.jpg', tags: ['science'], home: true },
+  { title: 'Essentialism', author: 'Greg McKeown', cover: 'essentialism.jpg', tags: ['productivity'], home: true },
+  { title: 'Stillness is the Key', author: 'Ryan Holiday', cover: 'stillness.jpg', tags: ['philosophy'], home: true },
+  { title: 'Man’s Search for Meaning', author: 'Viktor Frankl', cover: 'mans-search.jpg', tags: ['psychology', 'philosophy'], home: true },
+  { title: 'Siddhartha', author: 'Hermann Hesse', cover: 'siddhartha.jpg', tags: ['philosophy'], home: true },
+  { title: 'The Shortest History of Economics', author: 'Andrew Leigh', cover: 'shortest-economics.jpg', tags: ['history', 'finance'] },
+  { title: 'The Psychology of Money', author: 'Morgan Housel', cover: 'psychology-of-money.jpg', tags: ['finance', 'psychology'] },
+  { title: 'Notes of a Dream', author: 'Krishna Trilok', cover: 'notes-of-a-dream.jpg', tags: ['biography'] },
+  { title: 'Atomic Habits', author: 'James Clear', cover: 'atomic-habits.jpg', tags: ['productivity', 'psychology'] },
+  { title: 'Wings of Fire', author: 'A. P. J. Abdul Kalam', cover: 'wings-of-fire.jpg', tags: ['biography'] },
+  { title: 'Do Epic Shit', author: 'Ankur Warikoo', cover: 'do-epic-shit.jpg', tags: ['productivity'] },
+  { title: 'Don’t Worry', author: 'Shunmyo Masuno', cover: 'dont-worry.jpg', tags: ['philosophy', 'psychology'] },
+  { title: 'The Subtle Art of Not Giving a F*ck', author: 'Mark Manson', cover: 'subtle-art.jpg', tags: ['psychology', 'philosophy'] },
+  { title: 'The Infinity Machine', author: 'Sebastian Mallaby', cover: 'infinity-machine.jpg', tags: ['technology', 'biography'] },
+  { title: 'Meditations', author: 'Marcus Aurelius', cover: 'meditations.jpg', tags: ['philosophy'] },
+  { title: 'The Courage to Be Disliked', author: 'Ichiro Kishimi and Fumitake Koga', cover: 'courage-disliked.jpg', tags: ['psychology', 'philosophy'] },
+  { title: 'The Lessons of History', author: 'Will and Ariel Durant', cover: 'lessons-of-history.jpg', tags: ['history'] },
+  { title: 'Declutter Your Mind', author: 'S. J. Scott and Barrie Davenport', cover: 'declutter-your-mind.jpg', tags: ['productivity', 'psychology'] },
+  { title: 'The Molecule of More', author: 'Daniel Z. Lieberman and Michael E. Long', cover: 'molecule-of-more.jpg', tags: ['neuroscience', 'psychology'] },
+  { title: 'The Body', author: 'Bill Bryson', cover: 'the-body.jpg', tags: ['science'] },
+  { title: 'Why the Poor Don’t Kill Us', author: 'Manu Joseph', cover: 'why-the-poor.jpg', tags: ['psychology', 'history'] },
+  { title: 'Green Humour for a Greying Planet', author: 'Rohan Chakravarty', cover: 'green-humour.jpg', tags: ['science'] },
+  { title: 'The Boy, the Mole, the Fox and the Horse', author: 'Charlie Mackesy', cover: 'boy-mole-fox.jpg', tags: ['fiction', 'philosophy'] },
+  { title: 'Rich Dad Poor Dad', author: 'Robert T. Kiyosaki', cover: 'rich-dad.jpg', tags: ['finance'] },
+  { title: 'Don’t Sweat the Small Stuff', author: 'Richard Carlson', cover: 'dont-sweat.jpg', tags: ['philosophy', 'productivity'] },
+  { title: 'Range', author: 'David Epstein', cover: 'range.jpg', tags: ['models', 'psychology'] },
+  { title: 'Elon Musk', author: 'Walter Isaacson', cover: 'elon-musk.jpg', tags: ['biography', 'technology'] },
+  { title: 'Founder’s Office', author: 'Sarthak Ahuja', cover: 'founders-office.jpg', tags: ['startups'] },
+  { title: 'How to Avoid a Climate Disaster', author: 'Bill Gates', cover: 'climate-disaster.jpg', tags: ['science', 'technology'] },
 ];
-const usedCats = Object.keys(cats).filter((k) => books.some((b) => b.tags.includes(k)));
+const { mode = 'home' } = Astro.props as { mode?: 'home' | 'books' };
+const shelf = mode === 'books' ? books : books.filter((b) => b.home);
+const usedCats = Object.keys(cats).filter((k) => shelf.some((b) => b.tags.includes(k)));
 
 /* Quotes: placeholders until Aman sends his own. Each stamp has its own
    paper and engraving; lt = light paper, so text and engraving go dark. */
 const quotes = [
-  { q: 'Everything can be taken from a man but one thing: the last of the human freedoms, to choose one’s attitude in any given set of circumstances.', by: 'Viktor Frankl', book: 'Man’s Search for Meaning', art: 'tree', paper: 'terracotta-fibre-terracotta', lt: false },
-  { q: 'Wisdom cannot be imparted. Wisdom that a wise man attempts to impart always sounds like foolishness to someone else.', by: 'Hermann Hesse', book: 'Siddhartha', art: 'compass', paper: 'kraft-fine-blu', lt: false },
-  { q: 'If you don’t prioritize your life, someone else will.', by: 'Greg McKeown', book: 'Essentialism', art: 'hourglass', paper: 'forest-laid-mustard', lt: true },
-  { q: 'Every moment in business happens only once.', by: 'Peter Thiel', book: 'Zero to One', art: 'globe', paper: 'forest-laid-forest', lt: false },
-  { q: 'Seek wealth, not money or status.', by: 'Naval Ravikant', book: 'The Almanack of Naval Ravikant', art: 'sun', paper: 'terracotta-fibre-blu', lt: false },
+  { q: 'All generalizations are false, including this one.', by: 'Mark Twain', book: 'American writer', art: 'balloon', paper: 'terracotta-fibre-terracotta', lt: false },
+  { q: 'The whole problem with the world is that fools and fanatics are always so certain of themselves, and wiser people so full of doubts.', by: 'Bertrand Russell', book: 'British philosopher', art: 'compass', paper: 'kraft-fine-blu', lt: false },
+  { q: 'The maxim “Nothing avails but perfection” may be spelt shorter: “Paralysis.”', by: 'Winston S. Churchill', book: 'British prime minister', art: 'hourglass', paper: 'forest-laid-mustard', lt: true },
+  { q: 'He that is slow to anger is better than the mighty; and he that ruleth his spirit than he that taketh a city.', by: 'The Bible', book: 'Proverbs 16:32', art: 'anchor', paper: 'forest-laid-forest', lt: false },
+  { q: 'If you write down a problem clearly and specifically, you have already solved half of it.', by: 'Kidlin’s Law', book: '', art: 'tree', paper: 'terracotta-fibre-blu', lt: false },
+  { q: 'Stress primarily comes from not taking action over something that you can have some control over.', by: 'Jeff Bezos', book: 'Founder of Amazon', art: 'sun', paper: 'kraft-fine-blu', lt: false },
 ];
 const decor = baseSlash + 'paper/beyond/';
 const bg = baseSlash + 'paper/backgrounds/';
@@ -86,7 +116,7 @@ const slides = onRepeat.slides as { src: string; title: string; subtitle: string
 >
   {/* 16 Dec 2026: engraved clouds drift across the top and loop, replacing
       the photo clouds. They pause when the section is off screen. */}
-  <div class="beyond-sky" aria-hidden="true">
+  {mode === 'home' && <div class="beyond-sky" aria-hidden="true">
     {sky.map((c) => (
       <div
         class:list={['drift', { flip: c.flip }]}
@@ -95,7 +125,7 @@ const slides = onRepeat.slides as { src: string; title: string; subtitle: string
         <img src={`${decor}${c.src}.webp`} alt="" loading="lazy" decoding="async" />
       </div>
     ))}
-  </div>
+  </div>}
 
   <div class="beyond-inner">
     <h2
@@ -107,7 +137,7 @@ const slides = onRepeat.slides as { src: string; title: string; subtitle: string
       data-lab-props="fontSize,letterSpacing,color,align,marginBottom,font"
     >
       {/* 20 Aug 2026 (queue r3): capitalised "Work" (item 66). */}
-      Life outside work
+      {mode === 'home' ? 'Life outside work' : 'Books I have read'}
     </h2>
   </div>
 
@@ -131,7 +161,7 @@ const slides = onRepeat.slides as { src: string; title: string; subtitle: string
     </div>
 
     <ul class="book-shelf">
-      {books.map((book) => (
+      {shelf.map((book) => (
         <li class="book" data-tags={book.tags.join(' ')}>
           <div class="book-slot">
             <div class="book-back"></div>
@@ -145,8 +175,13 @@ const slides = onRepeat.slides as { src: string; title: string; subtitle: string
         </li>
       ))}
     </ul>
+    {mode === 'home' && (
+      <p class="book-all"><a href={`${baseSlash}books/`}>See all {books.length} books &rarr;</a></p>
+    )}
   </div>
 
+  {mode === 'home' && (
+  <Fragment>
   <div class="beyond-inner beyond-quotes">
     <h3 class="beyond-subhead">Quotes I read in 2026 that had a profound impact on me.</h3>
 
@@ -202,6 +237,8 @@ const slides = onRepeat.slides as { src: string; title: string; subtitle: string
   >
     <Coverflow slides={slides} label="Aman's Spotify | On Repeat" />
   </div>
+  </Fragment>
+  )}
 </section>
 
 <style>
@@ -354,6 +391,23 @@ const slides = onRepeat.slides as { src: string; title: string; subtitle: string
       transform: none;
     }
   }
+  .book-all {
+    margin: 22px 0 0;
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    letter-spacing: 0.03em;
+  }
+  .book-all a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--rule);
+    text-underline-offset: 4px;
+  }
+  .book-all a:hover {
+    text-decoration-color: var(--ink);
+  }
+
   .book-slot {
     position: relative;
     padding: 0 9px;

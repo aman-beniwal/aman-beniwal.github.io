@@ -1,85 +1,64 @@
 ---
-title: 'My YouTube year'
-label: 'YouTube Analyzer'
+title: 'YouTube History Analyzer'
+label: 'YouTube Wrapped, done properly'
 emoji: '📺'
-summary: 'YouTube Recap shows top channels but not how many hours you watched. I built an open-source tool that estimates hours and topics from your own watch history, on your laptop.'
+summary: 'A free tool that turns your YouTube watch history into a private year in review: roughly how many hours you watched, on which topics, and when. An AI assistant sets it up for you, no coding needed.'
 tier: 'featured'
 badges: ['Open source']
-problem: 'YouTube Recap shows my top channels but not how many hours I watched, or on what.'
-built: 'An open-source tool on my laptop that estimates my watch hours and topics from my own history.'
+problem: 'I watch a lot of YouTube and wanted an honest number. Google''s history download has no minutes and no topics.'
+built: 'A free tool that turns your history into hours, topics and habits, on your own laptop.'
 problemPoints:
-  - 'I watch a lot of YouTube and wanted one honest number for how much.'
-  - 'Google''s export of my history has thousands of rows, but no minutes watched and no topics.'
-  - 'YouTube Recap shows top channels, but not total time spent watching.'
+  - 'I watch a lot of YouTube and wanted an honest number for how much.'
+  - 'Google lets you download your history, but it is just a long list: no minutes watched and no topics.'
 builtPoints:
-  - 'It turns your watch history into hours, topics, favourite channels and six story cards, in one file that opens offline.'
-  - '<b>Hours with a range:</b> it shows a likely range and its assumptions, never one made-up exact number.'
-  - '<b>Topics by meaning:</b> a model on your laptop sorts videos by topic, Hindi and Hinglish titles too. Unsure ones stay unsorted.'
-  - '<b>Private, and tested for it:</b> your history stays on your laptop, and a test fails if any title leaks to the screen.'
-  - '<b>Set up by an AI assistant:</b> paste the link into Claude Code or Codex. The assistant sets it up without seeing your history.'
-techPoints:
-  - 'Only video IDs go to YouTube, to get video lengths. An outside AI model sees only the leftovers, and only if you choose.'
+  - '<b>Runs offline on your laptop:</b> a small AI model on your own machine (through Ollama) reads the video titles and sorts them. Your history stays with you; only video IDs go to YouTube, to look up lengths.'
+  - '<b>Shows what YouTube Recap does not:</b> an honest total of hours (as a range, with the guess shown), when you watch by hour and day, binges, channels you dropped, and how much is Shorts.'
+  - '<b>Your topics, sorted by meaning:</b> you write the topics in plain words, and it sorts videos into them, Hindi and Hinglish titles too. Unclear videos stay unsorted instead of being forced in.'
+  - '<b>Cheap by design:</b> the local model sorts most videos for free; only the unclear ones can go to a bigger AI, and only if you choose one.'
+  - 'Everything ends up in one dashboard file that opens offline, with six cards you can share. The cards never show video titles.'
 versions: 2
 span: 'Jun to Sep 2026'
 links:
   code: 'https://github.com/aman-beniwal/youtube-history-analyzer'
   template: 'https://github.com/aman-beniwal/youtube-history-analyzer'
-tags: ['AI', 'Data Analysis', 'Privacy', 'Open Source']
+tryNote: 'try it on your own history'
+tags: ['AI', 'Data Analysis', 'Privacy']
 status: 'case-study'
 order: 4
 date: 2026-06-24
-updated: 2026-12-17
+updated: 2026-12-18
 hasTileArt: true
-bullets:
-  - 'Estimates real watch hours and sorts every video into topics by meaning, Hindi and Hinglish titles included.'
-  - 'Private by design: runs on your laptop, and the AI assistant that sets it up never sees your history.'
-tileLine: 'How many hours I really watched YouTube in a year, and on what.'
+bullets: ['Turns your YouTube history into hours, topics and habits', 'An AI assistant sets it up, no coding needed']
+tileLine: 'Turns your YouTube history into a private year in review, with the numbers YouTube itself does not show.'
 tilePoints:
-  - 'Hours as an honest range, not one made-up number'
-  - 'Sorts videos by topic, Hindi and Hinglish titles too'
-  - 'Your history never leaves your laptop'
+  - 'Runs offline on your laptop with a local AI model; your history stays with you'
+  - 'Shows what YouTube Recap does not: honest hours, habits, binges'
+  - 'Sorts videos into your own topics by meaning, Hindi and Hinglish too'
 tileStats:
-  - ['~1,417 h', 'long-form']
-  - ['17,141', 'Shorts']
-  - ['92%', 'got a topic']
+  - ['12', 'starter topics, all editable']
+  - ['6', 'share cards that never show titles']
 ---
 
 <div class="proj-gallery">
-<figure><img src="/work/youtube-year-demo-stories.webp" alt="Six story cards made from made-up demo data: 247 hours of long-form, where the hours went by topic, peak hour 11 pm, one line per day, a channel watched in all 12 months, and a summary card" width="1600" height="875" loading="lazy" /><figcaption>The six story cards, shown here with made-up demo data.</figcaption></figure>
+<figure><img src="/work/youtube-year-demo-stories.webp" alt="Six story cards made from made-up demo data: 247 hours of long-form, where the hours went by topic, peak hour 11 pm, one line per day, a channel watched in all 12 months, and a summary card" width="1600" height="875" loading="lazy" /><figcaption>The six share cards (made-up demo data).</figcaption></figure>
+<figure><img src="/work/youtube-year-topics.webp" alt="The dashboard's 'Where the hours went' section, made from demo data: about 247 hours of long-form videos split by topic, with a slider per topic to set how much of each video you really watch" width="1200" height="750" loading="lazy" /><figcaption>Where the hours went, by topic, with a slider for each. Shown with made-up demo data.</figcaption></figure>
 </div>
 
 ## How it works
 
 <ol class="proj-flow">
-<li><b>Load</b>Your Google Takeout file</li>
-<li><b>Check</b>Code flags months that look missing</li>
-<li><b>Measure</b>Code gets video lengths from YouTube</li>
-<li class="ai"><b>Sort</b>A model on your laptop sorts by topic</li>
-<li class="ai"><b>Help</b>An optional AI model sorts the unclear ones</li>
-<li><b>Show</b>One offline dashboard</li>
+<li><b>Download</b>You download your history from Google; the assistant shows you how</li>
+<li><b>Clean</b>Code removes repeats and flags missing months</li>
+<li><b>Lengths</b>Code looks up each video's length</li>
+<li class="ai"><b>Topics</b>A small AI model on your laptop sorts videos by meaning</li>
+<li><b>Dashboard</b>One file with hours, topics, habits and share cards</li>
 </ol>
-<p class="proj-flow-key"><i></i>Steps done by an AI model. The rest is plain code.</p>
+<p class="proj-flow-key"><i></i>Steps done by AI. The rest is plain code.</p>
 
-- Hours assume you watch 70% of each video, capped at 90 minutes. Sliders let you change it per topic.
-- Shorts are split out, and 24/7 live streams are dropped.
-- A full run takes about 7 minutes.
+- Hours are an estimate, because Google's download does not say how much of each video you watched.
+- **Try it:** it is free on GitHub. An AI assistant (Claude Code or Codex) sets it up for you, no coding needed.
 
-## How it evolved
+## How it grew
 
-- **Jun 2026:** scripts for my own history. My page said "nothing leaves my machine".
-- **Sep 2026:** before opening it up, I audited my own work and found about 30 problems. The worst: video IDs do go to YouTube, so the claim was false.
-- **Sep 2026:** rebuilt it in a clean folder as an open-source tool, with privacy rules and a test that proves them.
-
-## Results
-
-<ul class="proj-stats"><li><b>~1,417 h</b><span>long-form in my year, likely 1,001 to 2,114</span></li><li><b>17,141</b><span>Shorts, 80% of what I opened</span></li><li><b>92%</b><span>of videos got a topic</span></li></ul>
-
-## Still open
-
-- Nobody except me has run it yet, so setup by a non-coder is untested.
-- Hinglish detection is weak: 21 Hinglish out of 910 Hindi videos.
-- Not tested on Windows yet.
-
-## Try it
-
-Paste [the GitHub link](https://github.com/aman-beniwal/youtube-history-analyzer) into Claude Code or Codex and say "set me up". The repo also has a demo with made-up data.
+- **Jun 2026:** a few scripts on my own history, and a first dashboard.
+- **Sep 2026:** I checked my own work, found about 30 problems, and rebuilt it as a free tool anyone can run, with an AI assistant to set it up.

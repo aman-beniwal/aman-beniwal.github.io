@@ -343,6 +343,8 @@ const data = JSON.stringify({ base: baseSlash, bunches, map: META.map });
           (p.href ? `<a href="${esc(url(p.href))}">${esc(p.l || 'See more')} &rarr;</a>` : '') +
           '</div>';
       });
+      // 18 Dec 2026 (Aman): the examples are not final yet, so a pencilled note runs across them.
+      s += '<span class="st-wip" aria-hidden="true">work in progress</span>';
       s += '</div></div>';
       panel!.innerHTML = s;
       panel!.hidden = false;
@@ -530,7 +532,13 @@ const data = JSON.stringify({ base: baseSlash, bunches, map: META.map });
   #skills .st-legend span { display: inline-flex; align-items: center; gap: 6px; }
   #skills .st-tools { font-size: 14.5px; color: var(--ink-soft); margin: 0; }
   #skills .st-tools b { font-weight: 600; color: var(--ink); margin-right: 6px; }
-  #skills .st-proofs { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px 14px; padding-top: 8px; }
+  #skills .st-proofs { position: relative; min-height: 150px; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px 14px; padding-top: 8px; }
+  #skills .st-wip {
+    position: absolute; left: 50%; top: 50%; z-index: 2; pointer-events: none; white-space: nowrap;
+    transform: translate(-50%, -50%) rotate(-14deg);
+    font-family: var(--font-hand); font-size: clamp(40px, 1.6vw + 22px, 54px); line-height: 1;
+    color: #5a5550; opacity: 0.78; letter-spacing: 0.02em;
+  }
   #skills .st-card {
     position: relative; background: var(--paper-card); border: 1px solid var(--paper-line); border-radius: 4px;
     padding: 14px 14px 12px; box-shadow: 0 1px 2px rgba(74, 53, 39, 0.06);

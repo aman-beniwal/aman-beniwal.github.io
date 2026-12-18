@@ -1,62 +1,48 @@
 ---
-title: 'Second Brain | My AI Chief of Staff'
+title: 'My private coach, version 1'
+label: 'Second Brain v1'
 emoji: '🧠'
-summary: 'An AI chief of staff I built on top of two years of journals, notes, learnings and todos. Sensitive data runs offline on my laptop; frontier models do the execution. It helps me get work done quickly and keeps me on track.'
-# 20 Aug 2026 (queue r3): tile bullets, replacing the one-line summary on the card.
+summary: 'A private coach built on my own journals. It searches them on my laptop, then helps me reflect, plan the day and close it, from what I actually wrote.'
+badges: ['Private']
+problem: 'Years of journals and decisions sat in Notion, unused, and a normal AI chat knew nothing about me.'
+built: 'A private coach that reads only the journal entries a question needs, and keeps me on track each day.'
+problemPoints:
+  - 'Years of journals, notes and decisions sat in Notion, mostly unused.'
+  - 'I would settle something clearly one night and lose the thread by the next morning.'
+  - 'A normal AI chat knew nothing about me, and I did not want to hand it years of private writing.'
+builtPoints:
+  - '<b>My journals in one place:</b> 169 dated entries moved from Notion into plain files I own.'
+  - '<b>Searched on my laptop:</b> a small local model finds the few entries a question needs, so only those reach the AI, never the whole set.'
+  - '<b>A coach with jobs:</b> 9 commands, like reflect, morning briefing, evening wrap-up and weekly review.'
+  - '<b>A daily rhythm:</b> a briefing at 8 am, a wrap-up at night, and a note on where I stopped and the one thing for tomorrow.'
+  - '<b>Decisions I can check later:</b> each decision note has a review date and an outcome.'
 bullets:
-  - 'Built locally on top of two years of notes, learnings and todos from my Notion.'
-  - 'Sensitive data runs offline on my laptop; execution is done by frontier models with improved context. Executes tasks from my to-do list, saving 1-2 hrs/day.'
-tags: ['AI', 'Automation']
-status: 'live'
+  - 'A private coach built on my own journals, searched on my laptop'
+  - 'Morning briefing, evening wrap-up and weekly review, from what I actually wrote'
+versions: 2
+span: 'Jun to Jul 2026'
+links: {}
+tags: ['AI', 'Privacy']
+status: 'archived'
 order: 9
-date: 2025-06-01
+date: 2026-06-28
+updated: 2026-12-18
 images: ['work/second-brain-1.webp', 'work/second-brain-2.webp']
 ---
 
-> An AI chief of staff I built on top of two years of journals, notes, learnings and todos. Sensitive data runs offline on my laptop and the execution is done by frontier models. It helps me get work done quickly and keeps me on track.
+## How it works
 
-<p class="proj-flow-label">Workflow</p>
+<ol class="proj-flow">
+<li><b>Sync</b>New journal entries copy over from Notion</li>
+<li><b>Index</b>A local model makes them searchable on my laptop</li>
+<li><b>Find</b>Each question pulls only the few entries it needs</li>
+<li class="ai"><b>Coach</b>AI answers from those entries, bluntly</li>
+<li class="ai"><b>Brief</b>Morning plan and night wrap-up, posted to Notion</li>
+</ol>
+<p class="proj-flow-key"><i></i>Steps done by AI. The rest is plain code.</p>
 
-```mermaid
-flowchart TB
-  A[Obsidian vault<br/>journals, decisions, projects, people] --> B[Local index and embeddings]
-  B --> C[Targeted retrieval<br/>only what the task needs]
-  C --> D[Command layer<br/>reflection, morning, wrap-up, review]
-  D --> E[Briefings and next actions]
-  E --> F[Weekly maintenance<br/>re-index + link-graph health]
-  F --> A
-```
+- It never deletes anything, and every change it wants to make in Notion needs my OK.
 
-## ⚡ The gist
+## What came next
 
-- What it is: a second brain that coaches and advises me from my own notes, rather than acting like a generic chatbot.
-- What I built: a suite of Claude Code commands, a local search layer over my journals, and memory that updates itself.
-- The stack: Obsidian, Claude Code, local embeddings through Ollama, MCP, and a little Python running on a schedule.
-- The hard part: keeping it private and cheap, while letting memory update itself without becoming inconsistent.
-
-## 🔍 The detail
-
-### The problem
-
-- Two years of journals, notes and decisions were sitting in a folder, mostly unused.
-- I also wanted to fix a habit: I would resolve something clearly one night, then lose the thread by the next morning.
-- Generic AI could not help much. It did not know my context, and I was not going to put years of private writing into someone else's cloud.
-
-### How I built it (five choices, each fixing one problem)
-
-- Substrate. Local Markdown in Obsidian, so I own the data, it stays portable, and there is no lock-in.
-- Retrieval. Search over my own journals with local embeddings through Ollama, so the advice is grounded in what I actually wrote. Nothing leaves the machine.
-- Interface. A Claude Code command suite instead of a chat box: reflection over my history, morning and evening continuity, weekly review, briefings, and memory consolidation. It has a job to do, rather than just being there to talk.
-- Automation. A two-way Notion sync and a weekly job that re-indexes the system and checks the health of the link graph. The brain can maintain itself.
-- Memory. Single-writer ownership by type, so each kind of fact has one owner and self-updating memory does not start contradicting itself.
-
-### Under the hood
-
-- Local semantic search runs over the full journal history, so answers point back to real entries rather than made-up advice.
-- Commands cover reflection, continuity through resume and checkout, briefings posted to Notion, weekly review, memory consolidation, and building the link graph.
-- One rule I kept coming back to: do the cheapest thing that works, and only read what the task needs. Loading the whole vault every time gets expensive quickly.
-
-### What it adds up to
-
-- This is a daily driver: an AI advisor over two years of journals, fully local, with near-zero running cost and memory that becomes more useful over time.
-- It is also the clearest example of the kind of AI work I want to do: build systems around real context, understand where they can fail, and make deliberate trade-offs around cost, privacy, and memory consistency.
+- It was good at reflecting and weak at follow-through: it remembered one day, while my decisions ran over weeks. It is no longer in daily use.

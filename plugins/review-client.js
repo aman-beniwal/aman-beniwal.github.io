@@ -135,21 +135,56 @@ if (!window.__reviewMode) {
   }
 
   // ---------- data ----------
+  // 18 Dec 2026: if the local site is down, a note is kept in this browser
+  // (localStorage) and sent the next time the page loads, so no note is lost.
+  const PENDING = 'review-pending-v1';
+  const pending = () => { try { return JSON.parse(localStorage.getItem(PENDING) || '[]'); } catch { return []; } };
+  const setPending = (a) => { try { localStorage.setItem(PENDING, JSON.stringify(a)); } catch {} };
+  async function flushPending() {
+    const q = pending(); if (!q.length) return;
+    const left = [];
+    for (const body of q) {
+      try {
+        const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        if (!r.ok) throw new Error(r.status);
+        notes = (await r.json()).notes || notes;
+      } catch { left.push(body); }
+    }
+    setPending(left);
+  }
   async function load() {
     try {
+      await flushPending();
       notes = (await (await fetch(API, { cache: 'no-store' })).json()).notes || [];
     } catch { notes = []; }
     render();
   }
   async function post(body) {
-    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    notes = (await r.json()).notes || [];
+    try {
+      const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      if (!r.ok) throw new Error(r.status);
+      notes = (await r.json()).notes || [];
+    } catch {
+      setPending([...pending(), body]);
+      alert('The local site is not running, so this note was not saved to the file yet. It is kept in this browser and will be saved automatically the next time the page opens with the site running.');
+    }
     render();
   }
 
   // ---------- render ----------
   function pageNotes() { return notes.filter((n) => n.page === page()); }
+  // While reviewing, invisible link overlays (e.g. a tile's stretched link) must not
+  // swallow selection, and link text should select instead of dragging.
+  const pageStyle = document.createElement('style');
+  pageStyle.textContent = `
+    html[data-review-on] *::before, html[data-review-on] *::after { pointer-events: none !important; }
+    html[data-review-on] a, html[data-review-on] button { -webkit-user-drag: none; user-select: text !important; -webkit-user-select: text !important; }
+    html[data-review-on] img { -webkit-user-drag: none; }
+  `;
+  document.head.appendChild(pageStyle);
+
   function render() {
+    document.documentElement.toggleAttribute('data-review-on', on);
     const mine = pageNotes();
     const open = notes.filter((n) => n.status === 'open').length;
     const qs = notes.filter((n) => n.status === 'question').length;

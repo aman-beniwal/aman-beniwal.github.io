@@ -4,8 +4,9 @@
  * 17 Dec 2026 (Aman picked option 1 of four mockups): four equal brown
  * spotlights, 2 by 2 (one column on phones). Each shows the brand label and
  * badge, the plain title, one line on what it does, three points on what is
- * unique, two or three numbers and the buttons. Then a small "Also built" line
- * with the smaller project pages and a fold-out list of small tools.
+ * unique, two or three numbers and the buttons. Then "Also built" (the smaller
+ * project pages) and "Smaller tools" (src/data/small-builds.json), both as small
+ * cream tiles, always open (18 Dec 2026, Aman: a fold-out gets ignored).
  *
  * Tile copy lives in each project's frontmatter: tileLine, tilePoints,
  * tileStats (and tileArt when the art file is not named after the project).
@@ -13,6 +14,8 @@
  */
 import { getCollection } from 'astro:content';
 import smallBuilds from '../../data/small-builds.json';
+import fs from 'node:fs';
+import path from 'node:path';
 
 const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 const featured = all.filter((p) => p.data.tier === 'featured');
@@ -93,10 +96,11 @@ const badgeKey = (b: string) => b.toLowerCase().replace(/\s+/g, '-');
                   Read more<span class="pj-sr"> about {d.title}</span>
                 </a>
                 {second && (
-                  <a class="pj-btn" href={second.href} target="_blank" rel="noopener">
+                  <a class="pj-btn pj-btn-solid" href={second.href} target="_blank" rel="noopener">
                     {second.label}<span class="pj-sr"> for {d.title}</span>
                   </a>
                 )}
+                {second && d.tryNote && <span class="pj-note" aria-hidden="true">&larr; {d.tryNote}</span>}
               </div>
             </article>
           );
@@ -105,21 +109,42 @@ const badgeKey = (b: string) => b.toLowerCase().replace(/\s+/g, '-');
     </div>
 
     <div class="pj-more">
-      <p class="pj-more-row">
-        <span class="pj-more-k">Also built</span>
-        {cards.map((p) => <a href={`${baseSlash}work/${p.id}/`}>{p.data.title}</a>)}
-      </p>
-      <details class="pj-small">
-        <summary>{smallBuilds.length} smaller tools</summary>
-        <ul>
-          {smallBuilds.map((b) => (
+      <h3 class="pj-more-k">Also built</h3>
+      <div class="pj-cards">
+        {cards.map((p) => (
+          <article class="pj-card">
+            {fs.existsSync(path.join(process.cwd(), 'public/paper/objects', `${p.data.tileArt ?? p.id}.webp`)) && (
+              <div class="pj-card-art"><img src={`${baseSlash}paper/objects/${p.data.tileArt ?? p.id}.webp`} alt="" loading="lazy" decoding="async" /></div>
+            )}
+            <p class="pj-card-label">{p.data.label ?? p.data.title}</p>
+            <h4 class="pj-card-title"><a class="pj-card-link" href={`${baseSlash}work/${p.id}/`}>{p.data.title}</a></h4>
+            {p.data.tilePoints ? (
+              <ul class="pj-card-points">
+                {p.data.tilePoints.map((t: string) => <li>{t}</li>)}
+              </ul>
+            ) : (
+              <p class="pj-card-line">{p.data.tileLine ?? p.data.built ?? p.data.summary}</p>
+            )}
+            <span class="pj-card-go" aria-hidden="true">Read more &rarr;</span>
+          </article>
+        ))}
+      </div>
+
+      <h3 class="pj-more-k pj-more-k2">Smaller tools</h3>
+      <ul class="pj-tools">
+        {smallBuilds.map((b) => {
+          const href = b.page ? `${baseSlash}work/${b.page}/` : b.link;
+          return (
             <li>
-              {b.link ? <a href={b.link} target="_blank" rel="noopener">{b.name}</a> : <b>{b.name}</b>}
-              <span>{b.line}</span>
+              {href ? (
+                <a href={href} target={b.page ? undefined : '_blank'} rel={b.page ? undefined : 'noopener'}>{b.name}</a>
+              ) : (
+                <b>{b.name}</b>
+              )}: {b.line}
             </li>
-          ))}
-        </ul>
-      </details>
+          );
+        })}
+      </ul>
     </div>
   </div>
 </section>
@@ -137,7 +162,7 @@ const badgeKey = (b: string) => b.toLowerCase().replace(/\s+/g, '-');
     top: 2px;
     right: 2px;
     z-index: 0;
-    width: clamp(260px, 22vw, 460px);
+    width: clamp(340px, 32vw, 600px);
     height: auto;
     opacity: 0.35;
     pointer-events: none;
@@ -211,7 +236,7 @@ const badgeKey = (b: string) => b.toLowerCase().replace(/\s+/g, '-');
   }
 
   .pj-art {
-    aspect-ratio: 2 / 1;
+    aspect-ratio: 5 / 2;
     margin-bottom: 16px;
     border-radius: 4px;
     overflow: hidden;
@@ -337,9 +362,9 @@ const badgeKey = (b: string) => b.toLowerCase().replace(/\s+/g, '-');
     color: rgba(244, 239, 224, 0.75);
   }
   .pj-stats b {
-    font-family: var(--font-display);
-    font-weight: 400;
-    font-size: 20px;
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: 17px;
     color: var(--paper-hero-ink);
   }
 
@@ -385,6 +410,18 @@ const badgeKey = (b: string) => b.toLowerCase().replace(/\s+/g, '-');
     background: #fffdf8;
   }
 
+  /* 18 Dec 2026 (Aman): a handwritten nudge beside the live button. */
+  .pj-note {
+    align-self: center;
+    font-family: var(--font-hand);
+    font-size: 25px;
+    line-height: 1;
+    white-space: nowrap;
+    color: rgba(244, 239, 224, 0.92);
+    transform: rotate(-4deg);
+  }
+  .pj-actions { align-items: center; }
+
   .pj-sr {
     position: absolute;
     width: 1px;
@@ -394,69 +431,166 @@ const badgeKey = (b: string) => b.toLowerCase().replace(/\s+/g, '-');
     white-space: nowrap;
   }
 
-  /* ---- Also built: small, one line, plus a fold-out list ---- */
+  /* ---- Also built + smaller tools: small cream tiles (18 Dec 2026, Aman) ---- */
   .pj-more {
-    margin-top: clamp(22px, 2vw, 32px);
-    padding-top: 16px;
-    border-top: 1px solid var(--rule);
-    font-size: 15px;
-    color: var(--ink-soft);
-  }
-  .pj-more-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 6px 24px;
-    margin: 0;
+    margin-top: clamp(28px, 2.6vw, 40px);
   }
   .pj-more-k {
+    margin: 0 0 12px;
     font-family: var(--font-mono);
+    font-weight: 400;
     font-size: 13px;
     letter-spacing: 0.12em;
     text-transform: uppercase;
+    color: var(--ink-soft);
   }
-  .pj-more a {
-    color: var(--ink);
-    text-decoration: underline;
-    text-decoration-color: var(--rule);
-    text-underline-offset: 4px;
+  .pj-more-k2 {
+    margin-top: clamp(24px, 2.2vw, 34px);
   }
-  .pj-more a:hover {
-    text-decoration-color: var(--ink);
+  .pj-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(12px, 1.2vw, 18px);
   }
-  .pj-small {
-    margin-top: 10px;
-  }
-  .pj-small summary {
-    cursor: pointer;
-    width: fit-content;
-    color: var(--ink);
-  }
-  .pj-small ul {
+  .pj-tools {
     list-style: none;
-    margin: 10px 0 0;
+    margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px 32px;
-  }
-  .pj-small li {
-    font-size: 14px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    font-size: 15px;
     line-height: 1.45;
+    color: var(--ink-soft);
   }
-  .pj-small li b,
-  .pj-small li a {
-    margin-right: 6px;
+  .pj-tools li {
+    position: relative;
+    padding-left: 16px;
+  }
+  .pj-tools li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.6em;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #a2562f;
+  }
+  .pj-tools a,
+  .pj-tools b {
     font-weight: 500;
     color: var(--ink);
+  }
+  .pj-tools a {
+    text-decoration: underline;
+    text-decoration-color: var(--rule);
+    text-underline-offset: 3px;
+  }
+  .pj-tools a:hover {
+    text-decoration-color: var(--ink);
+  }
+  .pj-card-points {
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 0;
+  }
+  .pj-card-points li {
+    position: relative;
+    padding-left: 14px;
+    margin: 0 0 5px;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--ink-soft);
+  }
+  .pj-card-points li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.6em;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #a2562f;
+  }
+  .pj-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 14px 16px 16px;
+    border-radius: 5px;
+    background: var(--paper-card);
+    border: 1px solid var(--paper-line);
+    box-shadow: 1px 2px 0 rgba(74, 53, 39, 0.08), 3px 6px 14px rgba(28, 20, 12, 0.08);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  /* 18 Dec 2026: small paper picture on top of each Also built card. */
+  .pj-card-art {
+    margin: -14px -16px 12px;
+    aspect-ratio: 5 / 2;
+    overflow: hidden;
+    border-radius: 5px 5px 0 0;
+    background: #c9774a;
+  }
+  .pj-card-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 62%; }
+  .pj-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 1px 2px 0 rgba(74, 53, 39, 0.1), 5px 10px 20px rgba(28, 20, 12, 0.12);
+  }
+  .pj-card-label {
+    margin: 0 0 4px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #a2562f;
+  }
+  .pj-card-title {
+    margin: 0 0 6px;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(19px, 1.45vw, 22px);
+    line-height: 1.15;
+    color: var(--ink);
+  }
+  .pj-card-link {
+    color: inherit;
+    text-decoration: none;
+  }
+  .pj-card-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 5px;
+  }
+  .pj-card-link:focus-visible {
+    outline: none;
+  }
+  .pj-card-link:focus-visible::after {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+  .pj-card-line {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--ink-soft);
+  }
+  .pj-card-go {
+    margin-top: auto;
+    padding-top: 10px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    color: #a2562f;
   }
 
   @media (max-width: 860px) {
     .pj-grid {
       grid-template-columns: minmax(0, 1fr);
     }
-    .pj-small ul {
-      grid-template-columns: minmax(0, 1fr);
+    .pj-cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
@@ -467,6 +601,12 @@ const badgeKey = (b: string) => b.toLowerCase().replace(/\s+/g, '-');
     }
     .work-decor-neuralnet {
       display: none;
+    }
+  }
+  @media (max-width: 560px) {
+    .pj-cards,
+    .pj-tools {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

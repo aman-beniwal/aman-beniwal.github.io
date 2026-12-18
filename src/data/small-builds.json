@@ -1,37 +1,8 @@
 [
-  {
-    "name": "Email Triage",
-    "line": "A cloud routine that reads my Gmail each morning and posts a sorted digest; it just went live, so results are still pending.",
-    "link": null
-  },
-  {
-    "name": "Prem",
-    "line": "A Claude skill that reviews any work like a blunt critic; in my tests it cost several times a plain prompt and wasn't clearly better on code.",
-    "link": null
-  },
-  {
-    "name": "aman-voice",
-    "line": "A writing skill that makes drafts sound like me, set up by picking between variants; it has not been blind-tested yet.",
-    "link": null
-  },
-  {
-    "name": "Gemini Watch",
-    "line": "A skill that hands a YouTube video or podcast to Google Gemini to watch, and returns quote-checked notes; runs on the free tier.",
-    "link": null
-  },
-  {
-    "name": "So What",
-    "line": "A reading assistant that reads links I save, judges which deserve my time, and writes a short brief; run twice by hand so far.",
-    "link": null
-  },
-  {
-    "name": "Second Brain v1",
-    "line": "My first private chief of staff, built on my own journals; it has been retired and replaced by newer tools.",
-    "link": null
-  },
-  {
-    "name": "Family Ludo",
-    "line": "An offline Ludo game for my family's iPad, with fair dice; built on LibreLudo, an open-source game.",
-    "link": "https://aman-beniwal.github.io/Family-Ludo/"
-  }
+  { "name": "So What", "line": "reads the posts, videos and papers I save, and tells me which deserve my time, and why." },
+  { "name": "Prem the Critic", "line": "reviews any work like a blunt expert, and every flaw it names points to the exact line." },
+  { "name": "aman-voice", "line": "makes AI drafts sound like me, built from 38 messages I picked and edited myself." },
+  { "name": "This website", "page": "portfolio-site", "line": "a hand-made paper look, built with AI, plus my own tools to review and change it." },
+  { "name": "Second Brain v1", "page": "second-brain", "line": "my first private coach, built on my own journals and searched on my laptop." },
+  { "name": "Family Ludo", "link": "https://aman-beniwal.github.io/Family-Ludo/", "line": "an ad-free Ludo game for my family's iPad, with fair dice anyone can check." }
 ]

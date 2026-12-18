@@ -44,6 +44,8 @@ const projects = defineCollection({
     tileLine: z.string().optional(),
     tilePoints: z.array(z.string()).optional(),
     tileStats: z.array(z.tuple([z.string(), z.string()])).optional(),
+    // 18 Dec 2026: short handwritten nudge beside the live/try button.
+    tryNote: z.string().optional(),
     versions: z.number().optional(),
     span: z.string().optional(), // e.g. 'Jun 2026 to now'
     links: z

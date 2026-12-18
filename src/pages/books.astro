@@ -1,0 +1,67 @@
+---
+/* 18 Dec 2026: "See all books" page. Same shelf as the homepage's Life
+   outside work block (Beyond.astro, mode="books"), with every book in the
+   `books` array instead of only the ones marked home: true. */
+import '../paper/tokens.css';
+import GoogleAnalytics from '../components/GoogleAnalytics.astro';
+import Beyond from '../paper/sections/Beyond.astro';
+const site = Astro.site ?? new URL('https://aman-beniwal.github.io');
+const pageUrl = new URL('/books/', site).href;
+const desc = 'Books Aman Beniwal has read and would recommend.';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <GoogleAnalytics />
+    <meta name="description" content={desc} />
+    <title>Books · Aman Beniwal</title>
+    <link rel="canonical" href={pageUrl} />
+    <meta property="og:title" content="Books I have read · Aman Beniwal" />
+    <meta property="og:description" content={desc} />
+    <meta property="og:image" content={new URL('/og/home.jpg', site).href} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  </head>
+  <body>
+    <header class="books-topbar">
+      <a href="/#beyond" class="books-back">&larr; Home</a>
+    </header>
+    <main id="main">
+      <Beyond mode="books" />
+    </main>
+    <style>
+      * { box-sizing: border-box; }
+      html { overflow-x: hidden; }
+      body {
+        margin: 0;
+        background-color: var(--paper-tint);
+        background-image: var(--paper-stock);
+        background-size: cover;
+        background-attachment: fixed;
+        color: var(--ink);
+        font-family: var(--font-body);
+        -webkit-font-smoothing: antialiased;
+      }
+      .books-topbar {
+        max-width: var(--content-max);
+        margin: 0 auto;
+        padding: 10px 24px;
+        border-bottom: 1px solid var(--rule);
+      }
+      .books-back {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        color: var(--ink);
+        text-decoration: none;
+        font-family: var(--font-mono);
+        font-size: 14px;
+      }
+      .books-back:hover { text-decoration: underline; }
+      :global(#beyond) { border-bottom: 0; }
+    </style>
+  </body>
+</html>
