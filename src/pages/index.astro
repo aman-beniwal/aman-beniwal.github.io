@@ -157,7 +157,8 @@ const desc =
         // 3 Dec 2026 (audit Phase 0): switched off. Most LinkedIn clicks come
         // from phones, and the phone layout is fixed now, so "optimised for
         // desktop" only undersold the site. Flip SHOW_NOTICE to bring it back.
-        const SHOW_NOTICE = false;
+        // 19 Dec 2026: back on at Aman's request.
+        const SHOW_NOTICE = true;
         const isPhone = SHOW_NOTICE && window.matchMedia('(max-width: 767px)').matches;
         let seen = false;
         try { seen = sessionStorage.getItem(KEY) === '1'; } catch {}
