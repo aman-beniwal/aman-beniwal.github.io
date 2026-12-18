@@ -41,9 +41,11 @@ const books = [
   // home: true = shown on the homepage shelf. The rest show on /books/ (18 Dec 2026, Aman's list).
   { title: 'Zero to One', author: 'Peter Thiel', cover: 'zero-to-one.jpg', tags: ['startups'], home: true },
   { title: 'Zero to Scale', author: 'Arindam Paul', cover: 'zero-to-scale.jpg', tags: ['startups'], home: true },
+  { title: 'Founder’s Office', author: 'Sarthak Ahuja', cover: 'founders-office.jpg', tags: ['startups'] , home: true },
   { title: 'The McKinsey Way', author: 'Ethan M. Rasiel', cover: 'mckinsey-way.jpg', tags: ['models'], home: true },
   { title: 'The Almanack of Naval Ravikant', author: 'Eric Jorgenson', cover: 'almanack-naval.jpg', tags: ['models', 'finance'], home: true },
   { title: 'The Money Trap', author: 'Alok Sama', cover: 'money-trap.jpg', tags: ['finance', 'history'], home: true },
+  { title: 'Range', author: 'David Epstein', cover: 'range.jpg', tags: ['models', 'psychology'] , home: true },
   { title: 'Clearing the Air', author: 'Hannah Ritchie', cover: 'clearing-the-air.jpg', tags: ['science'], home: true },
   { title: 'Essentialism', author: 'Greg McKeown', cover: 'essentialism.jpg', tags: ['productivity'], home: true },
   { title: 'Stillness is the Key', author: 'Ryan Holiday', cover: 'stillness.jpg', tags: ['philosophy'], home: true },
@@ -69,9 +71,7 @@ const books = [
   { title: 'The Boy, the Mole, the Fox and the Horse', author: 'Charlie Mackesy', cover: 'boy-mole-fox.jpg', tags: ['fiction', 'philosophy'] },
   { title: 'Rich Dad Poor Dad', author: 'Robert T. Kiyosaki', cover: 'rich-dad.jpg', tags: ['finance'] },
   { title: 'Don’t Sweat the Small Stuff', author: 'Richard Carlson', cover: 'dont-sweat.jpg', tags: ['philosophy', 'productivity'] },
-  { title: 'Range', author: 'David Epstein', cover: 'range.jpg', tags: ['models', 'psychology'] },
   { title: 'Elon Musk', author: 'Walter Isaacson', cover: 'elon-musk.jpg', tags: ['biography', 'technology'] },
-  { title: 'Founder’s Office', author: 'Sarthak Ahuja', cover: 'founders-office.jpg', tags: ['startups'] },
   { title: 'How to Avoid a Climate Disaster', author: 'Bill Gates', cover: 'climate-disaster.jpg', tags: ['science', 'technology'] },
 ];
 const { mode = 'home' } = Astro.props as { mode?: 'home' | 'books' };
@@ -804,9 +804,12 @@ const slides = onRepeat.slides as { src: string; title: string; subtitle: string
       sheet.classList.toggle('lt', slides[i].dataset.lt === '1');
       count.textContent = String(i + 1);
     };
+    // 18 Dec 2026 (Aman): the first quote (Mark Twain) must be the one people
+    // see when they reach this block, so the stamp only moves while on screen.
+    let inView = false;
     const play = () => {
       window.clearInterval(timer);
-      if (!still) timer = window.setInterval(() => go(i + 1), 7000);
+      if (!still && inView) timer = window.setInterval(() => go(i + 1), 7000);
     };
     const stop = () => window.clearInterval(timer);
     root.querySelectorAll<HTMLButtonElement>('.stamp-arrow').forEach((b) =>
@@ -819,7 +822,10 @@ const slides = onRepeat.slides as { src: string; title: string; subtitle: string
     root.addEventListener('mouseleave', play);
     root.addEventListener('focusin', stop);
     root.addEventListener('focusout', play);
-    play();
+    new IntersectionObserver(([e]) => {
+      inView = e.isIntersecting;
+      if (inView) play(); else stop();
+    }, { threshold: 0.5 }).observe(root);
   });
 
   /* Clouds only move while the section is on screen. */

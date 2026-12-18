@@ -190,6 +190,30 @@ const desc =
       </svg>
     </div>
 
+    <!-- 18 Dec 2026: the top bar hides while you scroll down and comes back
+         as soon as you scroll up (or tab into it), so more of a laptop screen
+         is the page. Always shown near the top of the page. -->
+    <script>
+      const bar = document.querySelector<HTMLElement>('.site-header');
+      if (bar) {
+        let last = window.scrollY;
+        let ticking = false;
+        const update = () => {
+          ticking = false;
+          const y = window.scrollY;
+          const dy = y - last;
+          if (y < 160 || bar.contains(document.activeElement)) bar.classList.remove('is-tucked');
+          else if (dy > 6) bar.classList.add('is-tucked');
+          else if (dy < -6) bar.classList.remove('is-tucked');
+          if (Math.abs(dy) > 6 || y < 160) last = y;
+        };
+        window.addEventListener('scroll', () => {
+          if (!ticking) { ticking = true; requestAnimationFrame(update); }
+        }, { passive: true });
+        bar.addEventListener('focusin', () => bar.classList.remove('is-tucked'));
+      }
+    </script>
+
     <!-- 20 Aug 2026 (queue r8): butter-smooth scroll (Lenis) + the flowing
          cursor, driven by ONE shared requestAnimationFrame loop so scroll and
          cursor read as a single motion system. Both bow out for reduced-motion;
@@ -451,6 +475,8 @@ const desc =
         position: sticky;
         top: 0;
         z-index: 45;
+        /* 18 Dec 2026: slides away while reading down, back on any scroll up. */
+        transition: transform 0.28s ease;
         display: flex;
         justify-content: center;
         align-items: center;
@@ -462,6 +488,13 @@ const desc =
         background-image: var(--paper-stock);
         background-size: cover;
         background-attachment: fixed;
+      }
+
+      .site-header.is-tucked {
+        transform: translateY(-100%);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .site-header { transition: none; }
       }
 
       /* Slim strip across the very top. The reference site runs a promo

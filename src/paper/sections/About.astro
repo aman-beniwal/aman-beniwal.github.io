@@ -19,19 +19,19 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
   data-lab-props="paddingTop,paddingBottom,background,maxWidth"
 >
   <div class="about-inner">
-    <h2
-      class="about-heading"
-      data-lab-id="about.eyebrow"
-      data-lab-kind="flow"
-      data-lab-label="About heading"
-      data-lab-group="About"
-      data-lab-props="fontSize,letterSpacing,color,marginBottom,font"
-    >
-      A little about me
-    </h2>
 
     <div class="about-row">
       <div class="about-copy">
+      <h2
+        class="about-heading"
+        data-lab-id="about.eyebrow"
+        data-lab-kind="flow"
+        data-lab-label="About heading"
+        data-lab-group="About"
+        data-lab-props="fontSize,letterSpacing,color,marginBottom,font"
+      >
+        A little about me
+      </h2>
         <div
           data-lab-id="about.paragraph1"
           data-lab-kind="flow"
@@ -62,18 +62,7 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
             they fail. A few of them are below, under AI Projects.
           </p>
         </div>
-        <div
-          data-lab-id="about.paragraph3"
-          data-lab-kind="flow"
-          data-lab-label="About paragraph 3"
-          data-lab-group="About"
-          data-lab-props="fontSize,lineHeight,color,marginTop,font,maxWidth"
-        >
-          <p>
-            Now looking for Chief of Staff and AI strategy roles, where innovation is used to do
-            good for our society and the planet. Based in Jaipur and open to relocating.
-          </p>
-        </div>
+        {/* 18 Dec 2026: the "Now looking for Chief of Staff..." paragraph removed on Aman's request. */}
       </div>
 
       <div class="about-photo-stage" data-lab-canvas>
@@ -100,6 +89,7 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
             alt="Papercraft desk, lamp and books, a small still-life"
             width="100%"
             size="large"
+            tapeSize={88}
             seed="about-desk"
           />
         </div>
@@ -147,8 +137,10 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
 
   .about-row {
     display: grid;
-    grid-template-columns: 1fr 0.9fr;
-    gap: clamp(40px, 5vw, 72px);
+    /* 18 Dec 2026 (Aman): photo, tape and grid backing were too big and left
+       empty space under the text. Photo column now sized to the copy. */
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 30vw, 440px);
+    gap: clamp(40px, 6vw, 96px);
     /* 17 Dec 2026 revamp: start, not center. With the smaller laptop text,
        centring left a big empty gap under the heading. */
     align-items: start;
@@ -166,6 +158,9 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
     color: var(--ink);
   }
 
+  /* 18 Dec 2026: heading sits in the text column so the photo lines up with
+     heading + text, with no empty band under the copy. */
+  .about-copy :global(h2 + div) { margin-top: 0; }
   .about-copy :global(div + div) {
     margin-top: clamp(16px, 1.4vw, 24px);
   }
@@ -183,12 +178,12 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
     /* 20 Aug 2026 (queue r3): sized up further and moved up + right again
        per Aman's note; .paper-about clips overflow so it stays inside the
        section frame at this larger size. */
-    width: 135%;
-    left: 10%;
+    width: 112%;
+    left: 6%;
     /* 20 Aug 2026 (queue r4): moved higher per Aman's note; .paper-about
        still clips overflow so this stays inside the section frame. */
-    top: -18%;
-    opacity: 0.5;
+    top: -12%;
+    opacity: 0.45;
     pointer-events: none;
   }
 
@@ -201,7 +196,8 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
     position: relative;
     /* 19 Aug 2026 (execution round): shifted left within its column
        (change 5). */
-    margin-left: -48px;
+    margin-left: -24px;
+    margin-top: 8px;
   }
 
   .about-desk img {

@@ -63,13 +63,14 @@ array at the top. Settled by Aman on 16 Dec; don't redesign it.
   startups and technology). A category chip only shows once a book carries
   it, so Neuroscience, Technology and Fiction appear on their own later.
   Covers are cropped to a 2:3 shape by CSS, so any new cover (even a wide one)
-  comes out the same height. Books marked `home: true` (10, startup/business
-  first) show on the homepage; all 34 show on `/books/` (src/pages/books.astro,
+  comes out the same height. Books marked `home: true` (12 = two rows of 6 on laptops, startup/business
+  first; Range and Founder's Office added 18 Dec) show on the homepage; all 34 show on `/books/` (src/pages/books.astro,
   Beyond in mode="books"), linked by "See all 34 books".
 - **Quotes.** `quotes` array: text, author, source, an engraving (`art`) and
   a paper. The five quotes there now are placeholders until Aman sends his
   own. Engravings available (cream and ink versions in `public/paper/beyond/`
-  as `e-<name>-cream.webp` / `e-<name>-ink.webp`): tree, sun, globe, compass,
+  as `e-<name>-cream.webp` / `e-<name>-ink.webp`). Mark Twain is first; the
+  stamp only starts moving once it is on screen: tree, sun, globe, compass,
   hourglass, watch, balloon, anchor, train. Aman rejected a key and two
   others; don't bring them back. The stamp moves on every 7 seconds and has
   working arrows.
@@ -111,6 +112,12 @@ backups he liked: Nothing You Could Do, Homemade Apple (`--font-hand` in
 tokens.css). Loaded from Google Fonts (one small file).
 Life outside work: quotes and songs stay separate blocks (Aman: separate
 topics); only the books went to 6 per row on laptops.
+
+## 18 Dec 2026 small settled changes
+- Top bar hides while scrolling down, returns on scroll up (script in index.astro).
+- About: heading sits in the text column, photo column 300-440px, tape 88px,
+  "Now looking for Chief of Staff..." paragraph removed.
+- Skills card: pencilled "work in progress" across the examples (.st-wip).
 
 ## Review mode (on-page comments, Dec 2026)
 
