@@ -4,17 +4,84 @@
 // analytics data. The Measurement ID is a public, client-side identifier by
 // design (not a secret). Included in the <head> of every route's shell:
 // src/pages/index.astro (/), src/pages/work/[...slug].astro (/work/*),
-// and src/layouts/BaseLayout.astro (/old).
+// src/pages/books.astro (/books/) and src/layouts/BaseLayout.astro (/old).
+//
+// 19 Dec 2026 (Aman: "basic tracking, and don't count me"):
+// - Own-device opt-out: open any page once with ?notrack on a browser
+//   (laptop Chrome, phone Safari, the LinkedIn in-app browser...). That
+//   browser is then never counted. ?track turns counting back on.
+// - site_click: every link/button click, with link_text, link_url, section.
+// - section_view: a homepage section sat across the middle of the screen for 2 seconds,
+//   so reports show how far down people read.
+// Page views, time on page, scrolls, outbound clicks, traffic sources,
+// country and device come from GA4 itself.
 const isProd = import.meta.env.PROD;
 ---
 {isProd && (
   <Fragment>
+    <script is:inline>
+      (function () {
+        var KEY = 'aman-no-track';
+        try {
+          var q = new URLSearchParams(location.search);
+          if (q.has('notrack')) {
+            localStorage.setItem(KEY, '1');
+            alert('Analytics is now OFF for this browser. Your visits here will not be counted.');
+          } else if (q.has('track')) {
+            localStorage.removeItem(KEY);
+            alert('Analytics is back ON for this browser.');
+          }
+          if (localStorage.getItem(KEY) === '1') window['ga-disable-G-Z3P10TX528'] = true;
+        } catch (e) {}
+      })();
+    </script>
     <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-Z3P10TX528"></script>
     <script is:inline>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
       gtag('config', 'G-Z3P10TX528');
+
+      (function () {
+        var sectionOf = function (el) {
+          var s = el.closest('section[id], header, footer, nav');
+          return s ? (s.id || s.tagName.toLowerCase()) : 'page';
+        };
+        document.addEventListener('click', function (e) {
+          var el = e.target.closest && e.target.closest('a, button');
+          if (!el) return;
+          var text = (el.getAttribute('aria-label') || el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+          gtag('event', 'site_click', {
+            link_text: text,
+            link_url: el.getAttribute('href') || '',
+            section: sectionOf(el),
+          });
+        }, true);
+
+        if (!('IntersectionObserver' in window)) return;
+        var start = function () {
+          var timers = new Map();
+          var seen = new Set();
+          var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) {
+              var id = en.target.id;
+              if (seen.has(id)) return;
+              if (en.isIntersecting) {
+                timers.set(id, setTimeout(function () {
+                  seen.add(id);
+                  io.unobserve(en.target);
+                  gtag('event', 'section_view', { section: id });
+                }, 2000));
+              } else {
+                clearTimeout(timers.get(id));
+              }
+            });
+          }, { rootMargin: '-45% 0px -45% 0px', threshold: 0 });
+          document.querySelectorAll('section[id]').forEach(function (s) { io.observe(s); });
+        };
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+        else start();
+      })();
     </script>
   </Fragment>
 )}

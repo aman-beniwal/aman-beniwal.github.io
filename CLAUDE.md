@@ -151,6 +151,14 @@ imported last in `index.astro`. Phone page is now ~9-10 screens.
   the hero keeps the old width and sizes (media block in Hero.astro). Books on
   laptops are ~25-30% smaller with wider gaps (Beyond.astro, >=1100px).
 
+## Analytics (GA4, G-Z3P10TX528), 19 Dec 2026
+`src/components/GoogleAnalytics.astro` (built site only). Sends page views plus
+`site_click` (link_text, link_url, section) and `section_view` (section). Aman's
+own browsers opt out by opening any page with `?notrack` (`?track` undoes it);
+stored in localStorage, so each browser/app needs it once. Tile buttons on the
+homepage ("Open live", "Get your own") were covered by the whole-tile link until
+19 Dec; `.pj-tile > .pj-actions` keeps them on top.
+
 ## Review mode (on-page comments, Dec 2026)
 
 In `npm run dev` only, every page has a **Review** button (bottom right). Aman
