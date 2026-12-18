@@ -69,8 +69,7 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
         data-lab-group="Hero"
         data-lab-props="fontSize,letterSpacing,lineHeight,color,align,marginTop,marginBottom,maxWidth,font"
       >
-        Strategy generalist and AI builder. I help leaders turn messy problems into clear
-        decisions, and I build AI systems that do the repetitive work.
+        Strategy generalist and AI builder.
       </p>
 
       <p class="hero-seeking">
@@ -215,6 +214,14 @@ const baseSlash = base.endsWith('/') ? base : base + '/';
 
   .lab-variant-hidden {
     display: none;
+  }
+
+  /* 19 Dec 2026 (Aman): the site-wide spacing pass felt odd on the hero, so
+     on laptops it keeps the earlier width and type sizes (old token values). */
+  @media (min-width: 768px) {
+    .hero-inner { max-width: min(1400px, calc(100% - 150px)); }
+    .hero-title { font-size: clamp(38px, 3.125vw + 4px, 66px); }
+    .hero-subtitle { font-size: clamp(16px, 0.39vw + 11.5px, 19.5px); }
   }
 
   .hero-subtitle {

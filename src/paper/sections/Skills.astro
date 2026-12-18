@@ -585,7 +585,8 @@ const TAG: Record<string, string> = { strategy: 'Strategy', ai: 'Building with A
      card sits beside it on the right, instead of below. Saves ~350px of
      height. Below 1360px the tree would shrink too far, so it stays stacked. */
   @media (min-width: 1360px) {
-    #skills .skills-inner { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(360px, 1fr); column-gap: clamp(32px, 3vw, 56px); align-items: start; }
+    /* 19 Dec 2026: column narrowed site-wide, so the card gives the tree a little more room (was 1.8fr / minmax(360px, 1fr)). */
+    #skills .skills-inner { display: grid; grid-template-columns: minmax(0, 2.05fr) minmax(320px, 0.9fr); column-gap: clamp(28px, 2.6vw, 48px); align-items: start; }
     #skills .st-intro, #skills .st-key { grid-column: 1 / -1; }
     #skills .st-grove { grid-column: 1; grid-row: 2; margin-inline: 0; width: 100%; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.5fr) minmax(0, 0.95fr); gap: 0 16px; }
     /* Tools tuck under the tree (Aman, 17 Dec), so the card gets the full height. */

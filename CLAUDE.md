@@ -141,6 +141,16 @@ imported last in `index.astro`. Phone page is now ~9-10 screens.
 - "try it" handwritten notes: ↑ under the second button on phones (homepage),
   centred under the full-width button on project pages.
 
+## 19 Dec 2026 (later) settled changes
+- Experience: Vinayak Enterprises (family real estate business), Jaipur, at the top;
+  "Present" periods count to the build month. About has a 2026 family-firm line.
+- Hero: subtitle is just "Strategy generalist and AI builder."; Excel card has no
+  "Best at" row. Line under "AI Projects" removed.
+- Breathing pass: `--content-max` now min(1160px, 100% - 220px), headings ~10%
+  smaller, more space between sections. Aman did NOT like it on the hero, so
+  the hero keeps the old width and sizes (media block in Hero.astro). Books on
+  laptops are ~25-30% smaller with wider gaps (Beyond.astro, >=1100px).
+
 ## Review mode (on-page comments, Dec 2026)
 
 In `npm run dev` only, every page has a **Review** button (bottom right). Aman

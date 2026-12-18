@@ -51,7 +51,6 @@ const badgeKey = (b: string) => b.toLowerCase().replace(/\s+/g, '-');
 
   <div class="work-inner">
     <h2 class="work-heading">AI Projects</h2>
-    <p class="work-intro">Tools I built with AI for problems I had myself.</p>
 
     <div class="pj-grid" id="pj-grid">
       {
@@ -228,7 +227,7 @@ const badgeKey = (b: string) => b.toLowerCase().replace(/\s+/g, '-');
     color: var(--ink);
     text-shadow: var(--letterpress-onlight);
     mix-blend-mode: multiply;
-    margin: 0 0 12px;
+    margin: 0 0 var(--space-head); /* 19 Dec 2026: intro line removed (Aman) */
   }
 
   .work-intro {
@@ -242,7 +241,7 @@ const badgeKey = (b: string) => b.toLowerCase().replace(/\s+/g, '-');
   .pj-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(20px, 2vw, 32px);
+    gap: clamp(24px, 2.6vw, 44px);
   }
 
   .pj-tile {

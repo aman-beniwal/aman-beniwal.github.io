@@ -665,6 +665,17 @@ const slides = onRepeat.slides as { src: string; title: string; subtitle: string
     /* 17 Dec 2026: 6 books per row on laptops (quotes and songs stay
        separate blocks; Aman: they are separate topics). */
     .book-shelf { grid-template-columns: repeat(6, minmax(0, 1fr)); --g: 28px; row-gap: 36px; }
+    /* 19 Dec 2026 (Aman: books too big): covers ~25% smaller, the spare
+       width goes into the gaps between them. */
+    .book-shelf {
+      grid-template-columns: repeat(6, clamp(116px, 8.4vw, 136px));
+      justify-content: space-between;
+      max-width: none;
+      row-gap: 40px;
+    }
+    .book-title { font-size: 14.5px; margin-top: 12px; }
+    .book-author { font-size: 12px; }
+    .book-pocket span { font-size: 9px; letter-spacing: 0.14em; }
   }
 
   /* 17 Dec 2026 revamp: the heading and gaps shrink on laptops, so the
