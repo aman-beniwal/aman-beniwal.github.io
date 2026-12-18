@@ -155,6 +155,8 @@ imported last in `index.astro`. Phone page is now ~9-10 screens.
 `src/components/GoogleAnalytics.astro` (built site only). Sends page views plus
 `site_click` (link_text, link_url, section) and `section_view` (section). Aman's
 own browsers opt out by opening any page with `?notrack` (`?track` undoes it);
+laptop Chrome already opted out (19 Dec). GA admin: custom dimensions Section,
+Click text, Click URL; event data kept 14 months; enhanced measurement on.
 stored in localStorage, so each browser/app needs it once. Tile buttons on the
 homepage ("Open live", "Get your own") were covered by the whole-tile link until
 19 Dec; `.pj-tile > .pj-actions` keeps them on top.
