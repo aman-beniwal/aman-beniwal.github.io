@@ -53,7 +53,7 @@ const badgeKey = (b: string) => b.toLowerCase().replace(/\s+/g, '-');
     <h2 class="work-heading">AI Projects</h2>
     <p class="work-intro">Tools I built with AI for problems I had myself.</p>
 
-    <div class="pj-grid">
+    <div class="pj-grid" id="pj-grid">
       {
         featured.map((project) => {
           const d = project.data;
@@ -61,7 +61,7 @@ const badgeKey = (b: string) => b.toLowerCase().replace(/\s+/g, '-');
           const second = secondary(d.links);
           const art = d.tileArt ?? project.id;
           return (
-            <article class="pj-tile">
+            <article class="pj-tile" data-p={project.id}>
               <div class="pj-art">
                 <img src={`${baseSlash}paper/objects/${art}.webp`} alt="" aria-hidden="true" loading="lazy" decoding="async" />
               </div>
@@ -100,12 +100,19 @@ const badgeKey = (b: string) => b.toLowerCase().replace(/\s+/g, '-');
                     {second.label}<span class="pj-sr"> for {d.title}</span>
                   </a>
                 )}
-                {second && d.tryNote && <span class="pj-note" aria-hidden="true">&larr; {d.tryNote}</span>}
+                {second && d.tryNote && <span class="pj-note" aria-hidden="true"><span class="pj-note-l">&larr;</span><span class="pj-note-u">&uarr;</span> {d.tryNote}</span>}
               </div>
             </article>
           );
         })
       }
+    </div>
+
+    {/* 19 Dec 2026: phone only (see phone.css). */}
+    <div class="pj-nav" aria-label="Browse projects">
+      <button type="button" class="pj-arrow" data-dir="-1" aria-label="Previous project">&larr;</button>
+      <span class="pj-count"><b>1</b> / {featured.length}</span>
+      <button type="button" class="pj-arrow" data-dir="1" aria-label="Next project">&rarr;</button>
     </div>
 
     <div class="pj-more">
@@ -130,7 +137,9 @@ const badgeKey = (b: string) => b.toLowerCase().replace(/\s+/g, '-');
         ))}
       </div>
 
+      <div class="ph-box pj-tools-box">
       <h3 class="pj-more-k pj-more-k2">Smaller tools</h3>
+      <button type="button" class="ph-toggle pj-tools-toggle" aria-expanded="false" data-open="Hide smaller tools" data-closed={`Smaller tools (${smallBuilds.length})`}>Smaller tools ({smallBuilds.length})</button>
       <ul class="pj-tools">
         {smallBuilds.map((b) => {
           const href = b.page ? `${baseSlash}work/${b.page}/` : b.link;
@@ -145,9 +154,43 @@ const badgeKey = (b: string) => b.toLowerCase().replace(/\s+/g, '-');
           );
         })}
       </ul>
+      </div>
     </div>
   </div>
 </section>
+
+<script>
+  // 19 Dec 2026 (Aman picked swipe): on phones the tiles sit in one swipe
+  // row with arrows and a count (see phone.css). Laptops ignore this.
+  function initPj() {
+    const sec = document.getElementById('projects');
+    const grid = document.getElementById('pj-grid');
+    if (!sec || !grid || sec.dataset.pjReady) return;
+    sec.dataset.pjReady = '1';
+    const tiles = Array.from(grid.querySelectorAll<HTMLElement>('.pj-tile'));
+    const count = sec.querySelector('.pj-count b');
+    const arrows = Array.from(sec.querySelectorAll<HTMLButtonElement>('.pj-arrow'));
+    const current = () => {
+      const left = grid.scrollLeft;
+      let best = 0, d = Infinity;
+      tiles.forEach((t, i) => { const dd = Math.abs(t.offsetLeft - grid.offsetLeft - left); if (dd < d) { d = dd; best = i; } });
+      return best;
+    };
+    const sync = () => {
+      const i = current();
+      if (count) count.textContent = String(i + 1);
+      arrows[0].disabled = i === 0;
+      arrows[1].disabled = i === tiles.length - 1;
+    };
+    arrows.forEach((a) => a.addEventListener('click', () => {
+      const i = Math.max(0, Math.min(tiles.length - 1, current() + +a.dataset.dir!));
+      grid.scrollTo({ left: tiles[i].offsetLeft - grid.offsetLeft, behavior: 'smooth' });
+    }));
+    grid.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true });
+    sync();
+  }
+  initPj();
+</script>
 
 <style>
   .paper-work {

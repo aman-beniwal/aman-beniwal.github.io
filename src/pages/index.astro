@@ -27,6 +27,8 @@ import Work from '../paper/sections/Work.astro';
 import Skills from '../paper/sections/Skills.astro';
 import Beyond from '../paper/sections/Beyond.astro';
 import Contact from '../paper/sections/Contact.astro';
+// 19 Dec 2026: all phone-only layout rules (after the sections so they win).
+import '../paper/phone.css';
 
 const currentYear = new Date().getFullYear();
 
@@ -218,6 +220,18 @@ const desc =
          cursor, driven by ONE shared requestAnimationFrame loop so scroll and
          cursor read as a single motion system. Both bow out for reduced-motion;
          the cursor also bows out on touch. -->
+    <!-- 19 Dec 2026: phone tap-to-open blocks (.ph-box / .ph-toggle, see phone.css). -->
+    <script>
+      document.addEventListener('click', (e) => {
+        const btn = (e.target as HTMLElement).closest<HTMLElement>('.ph-toggle');
+        const box = btn?.closest<HTMLElement>('.ph-box');
+        if (!btn || !box) return;
+        const open = box.classList.toggle('is-open');
+        btn.setAttribute('aria-expanded', String(open));
+        btn.textContent = (open ? btn.dataset.open : btn.dataset.closed) || btn.textContent;
+      });
+    </script>
+
     <script>
       import Lenis from 'lenis';
 

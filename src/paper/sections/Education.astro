@@ -188,7 +188,7 @@ function orgSpan(e: Entry): string | null {
         {
           experience.map((item, i) => (
             <div
-              class="cv-entry"
+              class="cv-entry ph-box"
               data-lab-id={`education.experience.${i}`}
               data-lab-kind="flow"
               data-lab-label={`Experience | ${item.org}`}
@@ -214,6 +214,10 @@ function orgSpan(e: Entry): string | null {
                     )}
                   </>
                 ))}
+                {/* 19 Dec 2026 (Aman): phones show the points only on tap. */}
+                {item.roles.some((r) => r.points) && (
+                  <button type="button" class="ph-toggle cv-more" aria-expanded="false" data-open="Hide details" data-closed="Show details">Show details</button>
+                )}
               </div>
             </div>
           ))
@@ -272,7 +276,7 @@ function orgSpan(e: Entry): string | null {
         {
           volunteering.map((item, i) => (
             <div
-              class="cv-entry cv-entry-plain"
+              class="cv-entry cv-entry-plain ph-box"
               data-lab-id={`education.volunteering.${i}`}
               data-lab-kind="flow"
               data-lab-label={`Volunteering | ${item.org}`}
@@ -295,6 +299,10 @@ function orgSpan(e: Entry): string | null {
                     )}
                   </>
                 ))}
+                {/* 19 Dec 2026 (Aman): phones show the points only on tap. */}
+                {item.roles.some((r) => r.points) && (
+                  <button type="button" class="ph-toggle cv-more" aria-expanded="false" data-open="Hide details" data-closed="Show details">Show details</button>
+                )}
               </div>
             </div>
           ))

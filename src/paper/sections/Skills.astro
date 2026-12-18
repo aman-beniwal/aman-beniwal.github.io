@@ -92,6 +92,8 @@ const left = bunches.filter((b) => b.side === 'l');
 // The phone key reads top to bottom: strategy, AI, curiosity, creative, leading.
 const keyOrder = ['strategy', 'ai', 'curious', 'creative', 'leading'].map((k) => bunches.find((b) => b.k === k)!);
 const data = JSON.stringify({ base: baseSlash, bunches, map: META.map });
+// 19 Dec 2026: short names for the tags on the tree (phones).
+const TAG: Record<string, string> = { strategy: 'Strategy', ai: 'Building with AI', curious: 'Curiosity', creative: 'Creative', leading: 'Leading' };
 ---
 
 <section
@@ -137,6 +139,10 @@ const data = JSON.stringify({ base: baseSlash, bunches, map: META.map });
         />
         {bunches.map((b) => <img class="st-lay" data-b={b.k} data-src={`${dir}b-${b.k}.webp`} alt="" />)}
         {bunches.map((b) => <img class="st-fl" data-b={b.k} data-src={`${dir}f-${b.k}.webp`} alt="" />)}
+        {/* 19 Dec 2026 (Aman): on phones the five names sit on the tree itself. */}
+        {bunches.map((b) => (
+          <button type="button" class="st-name st-tag" data-b={b.k} aria-pressed="false" aria-controls="st-panel" style={`--c:${b.c};left:${b.x}%;top:${b.y}%`}>{TAG[b.k] ?? b.name}</button>
+        ))}
       </div>
       <div class="st-side r">
         {right.map((b) => (
@@ -158,10 +164,11 @@ const data = JSON.stringify({ base: baseSlash, bunches, map: META.map });
       ))}
     </ul>
 
-    <div class="st-panel" id="st-panel" aria-live="polite" hidden></div>
+    <div class="st-panel ph-box" id="st-panel" aria-live="polite" hidden></div>
 
-    <div class="st-toolbox">
+    <div class="st-toolbox ph-box">
       <h3 class="st-toolbox-h">Tools</h3>
+      <button type="button" class="ph-toggle st-tools-toggle" aria-expanded="false" data-open="Hide tools" data-closed="Tools I use">Tools I use</button>
       <div class="st-toolgrid">
         {toolGroups.map((g) => (
           <div class="st-tg" style={`--c:${g.c}`}>
@@ -285,13 +292,18 @@ const data = JSON.stringify({ base: baseSlash, bunches, map: META.map });
       tree.classList.remove('over');
       root.querySelectorAll('.st-lab.hov').forEach((l) => l.classList.remove('hov'));
     });
+    // 19 Dec 2026: on phones a second tap keeps the bunch open (the card
+    // below the tree always shows one bunch there).
+    const phone = window.matchMedia('(max-width: 767px)');
+    const toggleTo = (b: string) => (b === sel && !phone.matches ? null : b);
     tree.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('.st-name')) return;
       const b = hit(e);
-      if (b) pick(b === sel ? null : b);
+      if (b) pick(toggleTo(b));
     });
     root.addEventListener('click', (e) => {
       const t = (e.target as HTMLElement).closest<HTMLElement>('.st-name');
-      if (t) { pick(t.dataset.b === sel ? null : t.dataset.b!); return; }
+      if (t) { pick(toggleTo(t.dataset.b!)); return; }
       if ((e.target as HTMLElement).closest('.st-close')) pick(null);
     });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sel) pick(null); });
@@ -346,10 +358,13 @@ const data = JSON.stringify({ base: baseSlash, bunches, map: META.map });
       // 18 Dec 2026 (Aman): the examples are not final yet, so a pencilled note runs across them.
       s += '<span class="st-wip" aria-hidden="true">work in progress</span>';
       s += '</div></div>';
+      // 19 Dec 2026 (Aman): phones show the skills list only on tap.
+      const open = panel!.classList.contains('is-open');
+      s += `<button type="button" class="ph-toggle st-more" aria-expanded="${open}" data-open="Hide details" data-closed="Show skills and examples">${open ? 'Hide details' : 'Show skills and examples'}</button>`;
       panel!.innerHTML = s;
       panel!.hidden = false;
       const r = panel!.getBoundingClientRect();
-      if (!quiet && (r.top > innerHeight - 120 || r.top < 0)) panel!.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (!quiet && !phone.matches && (r.top > innerHeight - 120 || r.top < 0)) panel!.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     if ('ResizeObserver' in window) new ResizeObserver(() => layout()).observe(grove);

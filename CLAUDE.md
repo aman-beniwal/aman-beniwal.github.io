@@ -119,6 +119,28 @@ topics); only the books went to 6 per row on laptops.
   "Now looking for Chief of Staff..." paragraph removed.
 - Skills card: pencilled "work in progress" across the examples (.st-wip).
 
+## Phone layout (19 Dec 2026, branch `mobile-revamp`, not live yet)
+
+Aman found the phone site too big and too long (18.5 screens). All phone rules
+now live in ONE file, `src/paper/phone.css` (below 768px only; laptop untouched),
+imported last in `index.astro`. Phone page is now ~9-10 screens.
+- Tap-to-open: a `.ph-box` with a `.ph-toggle` button (script in index.astro).
+  Used for Experience points, the skills card, Tools, and "Smaller tools"
+  (closed on phones only; on laptops "Smaller tools" stays open per 18 Dec).
+- Skills: five name tags sit on the tree (`.st-tag`, short names in `TAG` in
+  Skills.astro); the long key list is hidden; the card shows name + summary,
+  details on tap. A second tap on phones keeps the bunch selected.
+- AI Projects: Aman picked SWIPE (19 Dec): one tile at a time with small
+  arrows and a count. All tiles share the tallest one's height, so trim ONLY
+  the tallest (Aman: others keep everything). YouTube drops its 3rd point;
+  tiles ~538px vs 650px before. Buttons pinned to the bottom.
+- Experience/Education/Volunteering headings: short underline, not full width.
+  A rule + space separates Volunteering from the generalist intro.
+- Quote stamp arrows and project arrows: 30px on phones.
+- Books on the homepage: one swipe row; category chips in one swipe row.
+- "try it" handwritten notes: ↑ under the second button on phones (homepage),
+  centred under the full-width button on project pages.
+
 ## Review mode (on-page comments, Dec 2026)
 
 In `npm run dev` only, every page has a **Review** button (bottom right). Aman
